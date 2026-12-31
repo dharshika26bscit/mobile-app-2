@@ -2,8 +2,10 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../core/constants/app_spacing.dart';
 import '../../core/constants/app_strings.dart';
+import '../../core/errors/failures.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/utils/validators.dart';
+import '../../di/service_locator.dart';
 import 'app_button.dart';
 import 'auth_text_field.dart';
 import 'category_icon_badge.dart';
@@ -36,6 +38,7 @@ class _ForgotPasswordSheetState extends State<ForgotPasswordSheet> {
   );
   bool _sent = false;
   bool _submitting = false;
+  String? _errorMessage;
 
   @override
   void dispose() {
@@ -45,13 +48,28 @@ class _ForgotPasswordSheetState extends State<ForgotPasswordSheet> {
 
   Future<void> _submit() async {
     if (!(_formKey.currentState?.validate() ?? false)) return;
-    setState(() => _submitting = true);
-    await Future<void>.delayed(const Duration(milliseconds: 350));
-    if (!mounted) return;
     setState(() {
-      _submitting = false;
-      _sent = true;
+      _submitting = true;
+      _errorMessage = null;
     });
+    final auth = ServiceLocator.instance.authRepository;
+    try {
+      if (!auth.isCloudEnabled) {
+        await Future<void>.delayed(const Duration(milliseconds: 350));
+      }
+      await auth.sendPasswordReset(_emailController.text.trim());
+      if (!mounted) return;
+      setState(() {
+        _submitting = false;
+        _sent = true;
+      });
+    } catch (error) {
+      if (!mounted) return;
+      setState(() {
+        _submitting = false;
+        _errorMessage = ErrorMapper.toUserMessage(error);
+      });
+    }
   }
 
   @override
@@ -152,6 +170,16 @@ class _ForgotPasswordSheetState extends State<ForgotPasswordSheet> {
                       onFieldSubmitted: (_) => _submit(),
                     ),
                     const SizedBox(height: AppSpacing.lg),
+                    if (_errorMessage != null) ...[
+                      Text(
+                        _errorMessage!,
+                        style: theme.textTheme.bodySmall?.copyWith(
+                          color: colors.error,
+                          fontWeight: FontWeight.w600,
+                        ),
+                      ),
+                      const SizedBox(height: AppSpacing.sm),
+                    ],
                     FilledButton(
                       onPressed: _submitting ? null : _submit,
                       child: _submitting

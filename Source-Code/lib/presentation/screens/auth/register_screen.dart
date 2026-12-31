@@ -2,9 +2,11 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../core/constants/app_spacing.dart';
 import '../../../core/constants/app_strings.dart';
+import '../../../core/errors/failures.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/utils/responsive.dart';
 import '../../../core/utils/validators.dart';
+import '../../../di/service_locator.dart';
 import '../../widgets/app_card.dart';
 import '../../widgets/auth_text_field.dart';
 import '../../widgets/splitra_logo.dart';
@@ -39,6 +41,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
   final _confirmPasswordController = TextEditingController();
   int _passwordStrength = 0;
   bool _submitting = false;
+  String? _errorMessage;
 
   @override
   void dispose() {
@@ -58,15 +61,31 @@ class _RegisterScreenState extends State<RegisterScreen> {
 
   Future<void> _submit() async {
     if (!(_formKey.currentState?.validate() ?? false)) return;
-    setState(() => _submitting = true);
-    await Future<void>.delayed(const Duration(milliseconds: 300));
-    if (!mounted) return;
+    setState(() {
+      _submitting = true;
+      _errorMessage = null;
+    });
 
-    setState(() => _submitting = false);
-    widget.onAuthenticated(
-      name: _nameController.text.trim(),
-      email: _emailController.text.trim(),
-    );
+    final auth = ServiceLocator.instance.authRepository;
+    try {
+      if (!auth.isCloudEnabled) {
+        await Future<void>.delayed(const Duration(milliseconds: 300));
+      }
+      final user = await auth.register(
+        name: _nameController.text.trim(),
+        email: _emailController.text.trim(),
+        password: _passwordController.text,
+      );
+      if (!mounted) return;
+      setState(() => _submitting = false);
+      widget.onAuthenticated(name: user.name, email: user.email);
+    } catch (error) {
+      if (!mounted) return;
+      setState(() {
+        _submitting = false;
+        _errorMessage = ErrorMapper.toUserMessage(error);
+      });
+    }
   }
 
   @override
@@ -181,6 +200,25 @@ class _RegisterScreenState extends State<RegisterScreen> {
                               onFieldSubmitted: (_) => _submit(),
                             ),
                             const SizedBox(height: AppSpacing.xl),
+                            if (_errorMessage != null) ...[
+                              Container(
+                                padding: const EdgeInsets.all(AppSpacing.md),
+                                decoration: BoxDecoration(
+                                  color: colors.errorContainer,
+                                  borderRadius: BorderRadius.circular(
+                                    AppSpacing.radiusMd,
+                                  ),
+                                ),
+                                child: Text(
+                                  _errorMessage!,
+                                  style: theme.textTheme.bodySmall?.copyWith(
+                                    color: colors.onErrorContainer,
+                                    fontWeight: FontWeight.w600,
+                                  ),
+                                ),
+                              ),
+                              const SizedBox(height: AppSpacing.sm),
+                            ],
                             FilledButton(
                               onPressed: _submitting ? null : _submit,
                               child: _submitting

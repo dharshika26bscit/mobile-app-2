@@ -121,7 +121,7 @@ class LocalGroupRepository implements GroupRepository {
           .whereType<Map<String, dynamic>>()
           .map((item) => ExpenseGroupModel.fromJson(item).toEntity())
           .toList();
-    } on FormatException {
+    } catch (_) {
       return seedGroups();
     }
   }

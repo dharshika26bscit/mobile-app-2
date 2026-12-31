@@ -99,7 +99,7 @@ class LocalPaymentRepository implements PaymentRepository {
           .whereType<Map<String, dynamic>>()
           .map((item) => PaymentRecordModel.fromJson(item).toEntity())
           .toList();
-    } on FormatException {
+    } catch (_) {
       return seedPayments();
     }
   }

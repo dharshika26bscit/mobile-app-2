@@ -3,8 +3,10 @@ import 'package:material_ui/material_ui.dart';
 import '../../../core/constants/app_constants.dart';
 import '../../../core/constants/app_spacing.dart';
 import '../../../core/constants/app_strings.dart';
+import '../../../core/errors/failures.dart';
 import '../../../core/utils/responsive.dart';
 import '../../../core/utils/validators.dart';
+import '../../../di/service_locator.dart';
 import '../../widgets/app_card.dart';
 import '../../widgets/auth_text_field.dart';
 import '../../widgets/forgot_password_sheet.dart';
@@ -37,6 +39,7 @@ class _LoginScreenState extends State<LoginScreen> {
   final _emailController = TextEditingController();
   final _passwordController = TextEditingController();
   bool _submitting = false;
+  String? _errorMessage;
 
   @override
   void dispose() {
@@ -47,18 +50,33 @@ class _LoginScreenState extends State<LoginScreen> {
 
   Future<void> _submit() async {
     if (!(_formKey.currentState?.validate() ?? false)) return;
-    setState(() => _submitting = true);
-    await Future<void>.delayed(const Duration(milliseconds: 300));
-    if (!mounted) return;
+    setState(() {
+      _submitting = true;
+      _errorMessage = null;
+    });
 
     final email = _emailController.text.trim();
-    final rawName = email.split('@').first;
-    final displayName = rawName.isEmpty
-        ? AppConstants.appName
-        : '${rawName[0].toUpperCase()}${rawName.substring(1)}';
+    final password = _passwordController.text;
+    final auth = ServiceLocator.instance.authRepository;
 
-    setState(() => _submitting = false);
-    widget.onAuthenticated(name: displayName, email: email);
+    try {
+      if (!auth.isCloudEnabled) {
+        await Future<void>.delayed(const Duration(milliseconds: 300));
+      }
+      final user = await auth.signIn(email: email, password: password);
+      if (!mounted) return;
+      setState(() => _submitting = false);
+      widget.onAuthenticated(
+        name: user.name.isEmpty ? AppConstants.appName : user.name,
+        email: user.email,
+      );
+    } catch (error) {
+      if (!mounted) return;
+      setState(() {
+        _submitting = false;
+        _errorMessage = ErrorMapper.toUserMessage(error);
+      });
+    }
   }
 
   @override
@@ -154,6 +172,25 @@ class _LoginScreenState extends State<LoginScreen> {
                               ),
                             ),
                             const SizedBox(height: AppSpacing.sm),
+                            if (_errorMessage != null) ...[
+                              Container(
+                                padding: const EdgeInsets.all(AppSpacing.md),
+                                decoration: BoxDecoration(
+                                  color: colors.errorContainer,
+                                  borderRadius: BorderRadius.circular(
+                                    AppSpacing.radiusMd,
+                                  ),
+                                ),
+                                child: Text(
+                                  _errorMessage!,
+                                  style: theme.textTheme.bodySmall?.copyWith(
+                                    color: colors.onErrorContainer,
+                                    fontWeight: FontWeight.w600,
+                                  ),
+                                ),
+                              ),
+                              const SizedBox(height: AppSpacing.sm),
+                            ],
                             FilledButton(
                               onPressed: _submitting ? null : _submit,
                               child: _submitting

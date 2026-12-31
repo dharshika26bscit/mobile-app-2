@@ -147,7 +147,7 @@ class CalculateExpenseSplit {
       );
     }
 
-    if (totalPaise > 0 && diffPaise.abs() > 1) {
+    if (totalPaise > 0 && diffPaise != 0) {
       final diff = (diffPaise.abs() / 100.0).toStringAsFixed(2);
       return SplitCalculationResult(
         method: SplitMethod.custom,

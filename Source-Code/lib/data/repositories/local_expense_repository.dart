@@ -98,7 +98,7 @@ class LocalExpenseRepository implements ExpenseRepository {
           .whereType<Map<String, dynamic>>()
           .map((item) => ExpenseEntryModel.fromJson(item).toEntity())
           .toList();
-    } on FormatException {
+    } catch (_) {
       return seedExpenses();
     }
   }
