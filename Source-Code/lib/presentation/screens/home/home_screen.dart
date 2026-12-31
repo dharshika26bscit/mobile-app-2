@@ -35,8 +35,10 @@ class HomeScreen extends StatelessWidget {
     required this.groups,
     required this.expenses,
     this.requests = const [],
+    this.unreadNotificationsCount = 0,
     this.onOpenRequests,
     this.onOpenPayments,
+    this.onOpenNotifications,
     this.onUpdateRequestStatus,
     this.onUpdateGroup,
     this.userName,
@@ -49,8 +51,10 @@ class HomeScreen extends StatelessWidget {
   final List<ExpenseGroup> groups;
   final List<ExpenseEntry> expenses;
   final List<ExpenseRequest> requests;
+  final int unreadNotificationsCount;
   final VoidCallback? onOpenRequests;
   final VoidCallback? onOpenPayments;
+  final VoidCallback? onOpenNotifications;
   final Future<void> Function(
     String requestId,
     ExpenseRequestStatus status,
@@ -209,15 +213,21 @@ class HomeScreen extends StatelessWidget {
                   ),
                 ),
                 IconButton.filledTonal(
-                  tooltip: AppStrings.notifications,
-                  onPressed: onOpenRequests ??
+                  tooltip: AppStrings.notificationsTitle,
+                  onPressed: onOpenNotifications ??
+                      onOpenRequests ??
                       () => _showPreviewNotice(
                             context,
                             '${pendingRequests.length} pending payment requests.',
                           ),
                   icon: Badge.count(
-                    count: pendingRequests.length,
-                    isLabelVisible: pendingRequests.isNotEmpty,
+                    count: onOpenNotifications != null
+                        ? unreadNotificationsCount
+                        : pendingRequests.length,
+                    isLabelVisible: (onOpenNotifications != null
+                            ? unreadNotificationsCount
+                            : pendingRequests.length) >
+                        0,
                     child: const Icon(Icons.notifications_none_rounded),
                   ),
                 ),

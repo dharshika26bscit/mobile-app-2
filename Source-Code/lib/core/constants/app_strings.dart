@@ -200,6 +200,15 @@ abstract final class AppStrings {
   static const String noPaymentsMessage =
       'Try adjusting the status or group filter to view member balances.';
 
+  // Notifications
+  static const String notificationsTitle = 'Notifications';
+  static const String markAllRead = 'Mark all read';
+  static const String clearNotifications = 'Clear all';
+  static const String sendReminder = 'Remind unpaid';
+  static const String noNotificationsTitle = 'All caught up';
+  static const String noNotificationsMessage =
+      'New requests, approvals, rejections, payment reminders, and group updates will appear here.';
+
   // Profile screen
   static const String profileTitle = 'Profile';
   static const String profileSubtitle = 'Smart Bill Splitter';

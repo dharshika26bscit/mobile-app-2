@@ -11,5 +11,6 @@ abstract final class AppRoutes {
   static const String addExpense = '/expenses/new';
   static const String requests = '/requests';
   static const String payments = '/payments';
+  static const String notifications = '/notifications';
   static const String profile = '/profile';
 }

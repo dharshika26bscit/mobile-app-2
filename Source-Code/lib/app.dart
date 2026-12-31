@@ -8,7 +8,9 @@ import 'data/datasources/local_storage_service.dart';
 import 'data/repositories/local_expense_repository.dart';
 import 'data/repositories/local_expense_request_repository.dart';
 import 'data/repositories/local_group_repository.dart';
+import 'data/repositories/local_notification_repository.dart';
 import 'data/repositories/local_payment_repository.dart';
+import 'domain/entities/app_notification.dart';
 import 'domain/entities/expense_entry.dart';
 import 'domain/entities/expense_group.dart';
 import 'domain/entities/expense_request.dart';
@@ -19,6 +21,7 @@ import 'presentation/screens/auth/register_screen.dart';
 import 'presentation/screens/expenses/expense_entry_screen.dart';
 import 'presentation/screens/groups/groups_screen.dart';
 import 'presentation/screens/home/home_screen.dart';
+import 'presentation/screens/notifications/notifications_screen.dart';
 import 'presentation/screens/onboarding/onboarding_screen.dart';
 import 'presentation/screens/payments/payments_screen.dart';
 import 'presentation/screens/profile/profile_screen.dart';
@@ -58,10 +61,14 @@ class _SplitraAppState extends State<SplitraApp> {
       LocalExpenseRequestRepository(widget.localStorage);
   late final LocalPaymentRepository _paymentRepository =
       LocalPaymentRepository(widget.localStorage);
+  late final LocalNotificationRepository _notificationRepository =
+      LocalNotificationRepository(widget.localStorage);
   late List<ExpenseGroup> _groups = _groupRepository.loadGroups();
   late List<ExpenseEntry> _expenses = _expenseRepository.loadExpenses();
   late List<ExpenseRequest> _requests = _requestRepository.loadRequests();
   late List<PaymentRecord> _payments = _paymentRepository.loadPayments();
+  late List<AppNotification> _notifications =
+      _notificationRepository.loadNotifications();
   late String? _userName =
       widget.localStorage?.readString(AppConstants.userNameKey);
   late String? _userEmail =
@@ -123,11 +130,98 @@ class _SplitraAppState extends State<SplitraApp> {
     setState(() => _selectedIndex = index);
   }
 
+  Future<void> _pushNotification({
+    required NotificationType type,
+    required String title,
+    required String message,
+    String? groupName,
+  }) async {
+    final entry = AppNotification(
+      id: 'NTF-${DateTime.now().microsecondsSinceEpoch}',
+      type: type,
+      title: title,
+      message: message,
+      groupName: groupName,
+      createdAt: DateTime.now(),
+      isRead: false,
+    );
+    setState(() {
+      _notifications = [entry, ..._notifications];
+    });
+    await _notificationRepository.saveNotifications(_notifications);
+  }
+
+  Future<void> _handleMarkNotificationRead(String id) async {
+    setState(() {
+      _notifications = _notifications
+          .map((item) => item.id == id ? item.copyWith(isRead: true) : item)
+          .toList();
+    });
+    await _notificationRepository.saveNotifications(_notifications);
+  }
+
+  Future<void> _handleMarkAllNotificationsRead() async {
+    setState(() {
+      _notifications =
+          _notifications.map((item) => item.copyWith(isRead: true)).toList();
+    });
+    await _notificationRepository.saveNotifications(_notifications);
+  }
+
+  Future<void> _handleClearNotifications() async {
+    setState(() {
+      _notifications = [];
+    });
+    await _notificationRepository.saveNotifications(_notifications);
+  }
+
+  Future<List<AppNotification>> _handleSendPaymentReminders() async {
+    final unpaid = _payments.where((p) => !p.isPaid).toList();
+    if (unpaid.isEmpty) return const [];
+    final now = DateTime.now();
+    final created = [
+      for (var i = 0; i < unpaid.length; i++)
+        AppNotification(
+          id: 'NTF-REM-${now.microsecondsSinceEpoch}-$i',
+          type: NotificationType.paymentReminder,
+          title: 'Payment reminder',
+          message:
+              'Reminded ${unpaid[i].memberName} about ₹${unpaid[i].remainingBalance.toStringAsFixed(2)} remaining.',
+          groupName: unpaid[i].groupName,
+          createdAt: now.add(Duration(milliseconds: i)),
+          isRead: false,
+        ),
+    ];
+    setState(() {
+      _notifications = [...created, ..._notifications];
+    });
+    await _notificationRepository.saveNotifications(_notifications);
+    return created;
+  }
+
+  Future<void> _openNotifications(BuildContext context) async {
+    await NotificationsScreen.open(
+      context,
+      notifications: _notifications,
+      onMarkRead: _handleMarkNotificationRead,
+      onMarkAllRead: _handleMarkAllNotificationsRead,
+      onClearAll: _handleClearNotifications,
+      onSendPaymentReminders: _handleSendPaymentReminders,
+    );
+  }
+
   Future<void> _handleCreateGroup(ExpenseGroup group) async {
     setState(() {
       _groups = [group, ..._groups];
     });
     await _groupRepository.saveGroups(_groups);
+    await _pushNotification(
+      type: NotificationType.groupUpdate,
+      title: 'New group created',
+      message:
+          'Created "${group.name}" (${group.id}) with ${group.memberCount} members.',
+      groupName: group.name,
+    );
   }
 
   Future<void> _handleUpdateGroup(ExpenseGroup updated) async {
@@ -137,6 +231,13 @@ class _SplitraAppState extends State<SplitraApp> {
           .toList();
     });
     await _groupRepository.saveGroups(_groups);
+    await _pushNotification(
+      type: NotificationType.groupUpdate,
+      title: 'Group updated',
+      message:
+          'Updated members and roles in "${updated.name}" (${updated.memberCount} members).',
+      groupName: updated.name,
+    );
   }
 
   Future<void> _openCreateGroup(BuildContext context) async {
@@ -177,18 +278,63 @@ class _SplitraAppState extends State<SplitraApp> {
       _requests = [...created, ..._requests];
     });
     await _requestRepository.saveRequests(_requests);
+    if (created.isEmpty) return;
+    final first = created.first;
+    final msg = created.length == 1
+        ? 'Requested ₹${first.amount.toStringAsFixed(2)} from ${first.recipientName} for ${first.reason}.'
+        : 'Sent ${created.length} requests for ${first.reason}.';
+    await _pushNotification(
+      type: NotificationType.request,
+      title: 'New expense request',
+      message: msg,
+      groupName: first.groupName,
+    );
   }
 
   Future<void> _handleUpdateRequestStatus(
     String requestId,
     ExpenseRequestStatus status,
   ) async {
+    ExpenseRequest? target;
     setState(() {
-      _requests = _requests
-          .map((r) => r.id == requestId ? r.copyWith(status: status) : r)
-          .toList();
+      _requests = _requests.map((r) {
+        if (r.id == requestId) {
+          target = r.copyWith(status: status);
+          return target!;
+        }
+        return r;
+      }).toList();
     });
     await _requestRepository.saveRequests(_requests);
+    if (target == null) return;
+    final (type, title, body) = switch (status) {
+      ExpenseRequestStatus.accepted => (
+          NotificationType.approval,
+          'Request approved',
+          '${target!.recipientName} approved ₹${target!.amount.toStringAsFixed(2)} for ${target!.reason}.',
+        ),
+      ExpenseRequestStatus.declined => (
+          NotificationType.rejection,
+          'Request rejected',
+          '${target!.recipientName} rejected ₹${target!.amount.toStringAsFixed(2)} for ${target!.reason}.',
+        ),
+      ExpenseRequestStatus.paid => (
+          NotificationType.approval,
+          'Request paid',
+          '${target!.recipientName} paid ₹${target!.amount.toStringAsFixed(2)} for ${target!.reason}.',
+        ),
+      ExpenseRequestStatus.pending => (
+          NotificationType.request,
+          'Request reopened',
+          '${target!.recipientName} request for ${target!.reason} is pending again.',
+        ),
+    };
+    await _pushNotification(
+      type: type,
+      title: title,
+      message: body,
+      groupName: target!.groupName,
+    );
   }
 
   Future<void> _handleDeleteRequest(String requestId) async {
@@ -205,6 +351,16 @@ class _SplitraAppState extends State<SplitraApp> {
           .toList();
     });
     await _paymentRepository.savePayments(_payments);
+    await _pushNotification(
+      type: updated.isPaid
+          ? NotificationType.approval
+          : NotificationType.paymentReminder,
+      title: updated.isPaid ? 'Payment confirmed' : 'Payment pending',
+      message: updated.isPaid
+          ? '${updated.memberName} paid ₹${updated.amountDue.toStringAsFixed(2)} (${updated.paymentMethod ?? 'Confirmed'}).'
+          : '${updated.memberName} has ₹${updated.remainingBalance.toStringAsFixed(2)} remaining.',
+      groupName: updated.groupName,
+    );
   }
 
   Future<void> _openPayments(BuildContext context) async {
@@ -293,16 +449,22 @@ class _SplitraAppState extends State<SplitraApp> {
                   final borderColor =
                       Theme.of(shellContext).dividerTheme.color;
 
+                  final unreadNotifications =
+                      _notifications.where((n) => !n.isRead).length;
+
                   final screens = <Widget>[
                     HomeScreen(
                       userName: _userName,
                       groups: _groups,
                       expenses: _expenses,
                       requests: _requests,
+                      unreadNotificationsCount: unreadNotifications,
                       onOpenGroups: () => _selectTab(1),
                       onOpenActivity: () => _selectTab(2),
                       onOpenRequests: () => _openRequests(shellContext),
                       onOpenPayments: () => _openPayments(shellContext),
+                      onOpenNotifications: () =>
+                          _openNotifications(shellContext),
                       onUpdateRequestStatus: _handleUpdateRequestStatus,
                       onQuickAddExpense: () => _openQuickAdd(shellContext),
                       onCreateGroup: () => _openCreateGroup(shellContext),
