@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../core/constants/app_spacing.dart';
 import '../../core/constants/app_strings.dart';
+import '../../core/utils/validators.dart';
 import '../../domain/entities/user_profile.dart';
 import 'profile_avatar.dart';
 
@@ -50,18 +51,7 @@ class _ProfilePhotoSheetState extends State<ProfilePhotoSheet> {
         clearPhotoUrl: _urlController.text.trim().isEmpty,
       );
 
-  String? _validateUrl(String? value) {
-    final trimmed = value?.trim() ?? '';
-    if (trimmed.isEmpty) return null;
-    if (!trimmed.startsWith('https://') && !trimmed.startsWith('http://')) {
-      return 'URL must start with https:// or http://';
-    }
-    final uri = Uri.tryParse(trimmed);
-    if (uri == null || !uri.hasAuthority) {
-      return 'Enter a valid image URL';
-    }
-    return null;
-  }
+  String? _validateUrl(String? value) => Validators.validateSafeUrl(value);
 
   void _save() {
     if (!_formKey.currentState!.validate()) return;

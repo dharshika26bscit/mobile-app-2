@@ -59,6 +59,60 @@ abstract final class Validators {
     return null;
   }
 
+  /// Strips control characters, trims whitespace, and caps length for safe input.
+  static String sanitizeText(String value, {int maxLength = 250}) {
+    final cleaned = value
+        .replaceAll(RegExp(r'[\x00-\x08\x0B\x0C\x0E-\x1F\x7F]'), '')
+        .trim();
+    if (cleaned.length <= maxLength) return cleaned;
+    return cleaned.substring(0, maxLength);
+  }
+
+  static String? validateGroupName(String? value) {
+    final cleaned = sanitizeText(value ?? '', maxLength: 80);
+    if (cleaned.isEmpty) return 'Please enter a group name';
+    if (cleaned.length < 2) return 'Group name must be at least 2 characters';
+    if (cleaned.length > 60) return 'Group name cannot exceed 60 characters';
+    return null;
+  }
+
+  static String? validateTitle(String? value, {String fieldName = 'Title'}) {
+    final cleaned = sanitizeText(value ?? '', maxLength: 120);
+    if (cleaned.isEmpty) return 'Please enter a $fieldName';
+    if (cleaned.length < 2) return '$fieldName must be at least 2 characters';
+    if (cleaned.length > 100) return '$fieldName cannot exceed 100 characters';
+    return null;
+  }
+
+  static String? validateAmount(
+    String? value, {
+    double maxAmount = 10000000,
+  }) {
+    final cleaned = (value ?? '').trim().replaceAll(',', '');
+    if (cleaned.isEmpty) return 'Please enter an amount';
+    final parsed = double.tryParse(cleaned);
+    if (parsed == null || parsed.isNaN || parsed.isInfinite) {
+      return 'Enter a valid numeric amount';
+    }
+    if (parsed <= 0) return 'Amount must be greater than zero';
+    if (parsed > maxAmount) return 'Amount exceeds the maximum allowed limit';
+    return null;
+  }
+
+  static String? validateSafeUrl(String? value) {
+    final cleaned = sanitizeText(value ?? '', maxLength: 500);
+    if (cleaned.isEmpty) return null;
+    final lower = cleaned.toLowerCase();
+    if (!lower.startsWith('https://') && !lower.startsWith('http://')) {
+      return 'URL must start with https:// or http://';
+    }
+    final uri = Uri.tryParse(cleaned);
+    if (uri == null || !uri.hasAuthority || uri.host.isEmpty) {
+      return 'Enter a valid web URL';
+    }
+    return null;
+  }
+
   /// Returns a password strength score from 0 (empty) to 3 (strong).
   static int passwordStrength(String value) {
     if (value.isEmpty) return 0;

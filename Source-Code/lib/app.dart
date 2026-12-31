@@ -6,6 +6,7 @@ import 'package:material_ui/material_ui.dart';
 import 'core/config/firebase_bootstrap.dart';
 import 'core/constants/app_constants.dart';
 import 'core/constants/app_strings.dart';
+import 'core/errors/failures.dart';
 import 'core/theme/app_theme.dart';
 import 'core/utils/responsive.dart';
 import 'data/datasources/local_storage_service.dart';
@@ -28,6 +29,7 @@ import 'domain/entities/payment_reminder.dart';
 import 'domain/entities/sync_event.dart';
 import 'domain/entities/user_profile.dart';
 import 'domain/repositories/realtime_sync_repository.dart';
+import 'domain/usecases/access_control_service.dart';
 import 'domain/usecases/sync_automatic_reminders.dart';
 import 'presentation/screens/activity/activity_screen.dart';
 import 'presentation/screens/analytics/analytics_screen.dart';
@@ -92,6 +94,7 @@ class _SplitraAppState extends State<SplitraApp> {
   late final RealtimeSyncRepository _realtimeSync =
       widget.realtimeSync ?? ServiceLocator.instance.realtimeSyncRepository;
   final _syncRemindersUseCase = const SyncAutomaticReminders();
+  final _accessControl = const AccessControlService();
   late SyncStatus _syncStatus = _realtimeSync.currentStatus;
   late List<SyncEvent> _syncEvents = [..._realtimeSync.recentEvents];
   StreamSubscription<SyncStatus>? _syncStatusSub;
@@ -452,16 +455,34 @@ class _SplitraAppState extends State<SplitraApp> {
   }
 
   Future<void> _handleDeleteExpense(ExpenseEntry entry) async {
-    setState(() {
-      _expenses = _expenses.where((e) => e.id != entry.id).toList();
-    });
-    await _expenseRepository.saveExpenses(_expenses);
-    await _publishSyncEvent(
-      action: SyncActionType.expenseDeleted,
-      summary: 'Removed "${entry.title}" from ${entry.groupName}.',
-      groupId: entry.groupId,
-      groupName: entry.groupName,
-    );
+    try {
+      final authorizedGroups = _accessControl.filterAuthorizedGroups(
+        _groups,
+        userName: _userName,
+        userEmail: _userEmail,
+      );
+      _accessControl.requirePermission(
+        allowed: _accessControl.canDeleteExpense(
+          entry,
+          authorizedGroups: authorizedGroups,
+          userName: _userName,
+          userEmail: _userEmail,
+        ),
+        message: 'Only the payer or a group admin can remove this expense.',
+      );
+      setState(() {
+        _expenses = _expenses.where((e) => e.id != entry.id).toList();
+      });
+      await _expenseRepository.saveExpenses(_expenses);
+      await _publishSyncEvent(
+        action: SyncActionType.expenseDeleted,
+        summary: 'Removed "${entry.title}" from ${entry.groupName}.',
+        groupId: entry.groupId,
+        groupName: entry.groupName,
+      );
+    } catch (error) {
+      debugPrint('Delete expense blocked: ${ErrorMapper.toUserMessage(error)}');
+    }
   }
 
   Future<List<PaymentReminder>> _syncReminders({bool notify = true}) async {
