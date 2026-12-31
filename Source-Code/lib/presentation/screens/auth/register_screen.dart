@@ -8,6 +8,7 @@ import '../../../core/utils/validators.dart';
 import '../../widgets/app_card.dart';
 import '../../widgets/auth_text_field.dart';
 import '../../widgets/splitra_logo.dart';
+import '../../widgets/theme_switcher_button.dart';
 
 /// Clean, responsive registration screen with full name, email, password,
 /// confirm password validation, strength indicator, and visibility toggles.
@@ -16,11 +17,15 @@ class RegisterScreen extends StatefulWidget {
     super.key,
     required this.onAuthenticated,
     required this.onOpenLogin,
+    this.themeMode = ThemeMode.system,
+    this.onThemeModeChanged,
   });
 
   final void Function({required String name, required String email})
       onAuthenticated;
   final VoidCallback onOpenLogin;
+  final ThemeMode themeMode;
+  final ValueChanged<ThemeMode>? onThemeModeChanged;
 
   @override
   State<RegisterScreen> createState() => _RegisterScreenState();
@@ -83,6 +88,15 @@ class _RegisterScreenState extends State<RegisterScreen> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
+                  if (widget.onThemeModeChanged != null)
+                    Align(
+                      alignment: Alignment.centerRight,
+                      child: ThemeSwitcherButton(
+                        themeMode: widget.themeMode,
+                        onThemeModeChanged: widget.onThemeModeChanged!,
+                        compact: true,
+                      ),
+                    ),
                   const Center(
                     child: SplitraLogo(size: 56, onDark: false),
                   ),

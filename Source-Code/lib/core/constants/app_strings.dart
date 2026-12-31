@@ -286,6 +286,9 @@ abstract final class AppStrings {
   static const String themeSystem = 'Auto';
   static const String themeLight = 'Light';
   static const String themeDark = 'Dark';
+  static const String switchToDarkMode = 'Switch to dark mode';
+  static const String switchToLightMode = 'Switch to light mode';
+  static const String themeSavedMessage = 'Theme preference saved';
   static const String preferences = 'Preferences';
   static const String defaultCurrency = 'Default currency';
   static const String notifications = 'Smart reminders';

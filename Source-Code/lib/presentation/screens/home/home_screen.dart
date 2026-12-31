@@ -21,6 +21,7 @@ import '../../widgets/quick_action_tile.dart';
 import '../../widgets/section_header.dart';
 import '../../widgets/splitra_logo.dart';
 import '../../widgets/summary_stat_card.dart';
+import '../../widgets/theme_switcher_button.dart';
 
 /// Polished Splitra dashboard displaying net balance, shared expense stats,
 /// pending requests, completed payments, quick actions, group summaries,
@@ -43,6 +44,8 @@ class HomeScreen extends StatelessWidget {
     this.onOpenReminders,
     this.onOpenSearch,
     this.onOpenNotifications,
+    this.themeMode = ThemeMode.system,
+    this.onThemeModeChanged,
     this.onUpdateRequestStatus,
     this.onUpdateGroup,
     this.userName,
@@ -63,6 +66,8 @@ class HomeScreen extends StatelessWidget {
   final VoidCallback? onOpenReminders;
   final VoidCallback? onOpenSearch;
   final VoidCallback? onOpenNotifications;
+  final ThemeMode themeMode;
+  final ValueChanged<ThemeMode>? onThemeModeChanged;
   final Future<void> Function(
     String requestId,
     ExpenseRequestStatus status,
@@ -220,16 +225,34 @@ class HomeScreen extends StatelessWidget {
                     ],
                   ),
                 ),
+                if (onThemeModeChanged != null) ...[
+                  ThemeSwitcherButton(
+                    themeMode: themeMode,
+                    onThemeModeChanged: onThemeModeChanged!,
+                    compact: true,
+                  ),
+                  const SizedBox(width: AppSpacing.xs),
+                ],
                 if (onOpenAnalytics != null) ...[
                   IconButton.filledTonal(
                     tooltip: AppStrings.analyticsTitle,
+                    constraints: const BoxConstraints.tightFor(
+                      width: 40,
+                      height: 40,
+                    ),
+                    padding: EdgeInsets.zero,
                     onPressed: onOpenAnalytics,
-                    icon: const Icon(Icons.insights_rounded),
+                    icon: const Icon(Icons.insights_rounded, size: 20),
                   ),
                   const SizedBox(width: AppSpacing.xs),
                 ],
                 IconButton.filledTonal(
                   tooltip: AppStrings.notificationsTitle,
+                  constraints: const BoxConstraints.tightFor(
+                    width: 40,
+                    height: 40,
+                  ),
+                  padding: EdgeInsets.zero,
                   onPressed: onOpenNotifications ??
                       onOpenRequests ??
                       () => _showPreviewNotice(
@@ -244,7 +267,10 @@ class HomeScreen extends StatelessWidget {
                             ? unreadNotificationsCount
                             : pendingRequests.length) >
                         0,
-                    child: const Icon(Icons.notifications_none_rounded),
+                    child: const Icon(
+                      Icons.notifications_none_rounded,
+                      size: 20,
+                    ),
                   ),
                 ),
               ],

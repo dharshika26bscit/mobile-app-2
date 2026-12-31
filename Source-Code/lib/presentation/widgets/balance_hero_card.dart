@@ -25,17 +25,21 @@ class BalanceHeroCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final isDark = theme.brightness == Brightness.dark;
+    final gradientColors = isDark
+        ? const [Color(0xFF063433), Color(0xFF0A5552), Color(0xFF0F7F78)]
+        : const [
+            AppColors.primaryDeep,
+            AppColors.primarySeed,
+            AppColors.secondary,
+          ];
 
     return ClipRRect(
       borderRadius: BorderRadius.circular(AppSpacing.radiusXxl),
       child: Container(
-        decoration: const BoxDecoration(
+        decoration: BoxDecoration(
           gradient: LinearGradient(
-            colors: [
-              AppColors.primaryDeep,
-              AppColors.primarySeed,
-              AppColors.secondary,
-            ],
+            colors: gradientColors,
             begin: Alignment.topLeft,
             end: Alignment.bottomRight,
           ),

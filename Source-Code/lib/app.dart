@@ -1,3 +1,4 @@
+import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'core/constants/app_constants.dart';
@@ -12,6 +13,7 @@ import 'data/repositories/local_notification_repository.dart';
 import 'data/repositories/local_payment_repository.dart';
 import 'data/repositories/local_profile_repository.dart';
 import 'data/repositories/local_reminder_repository.dart';
+import 'data/repositories/local_theme_repository.dart';
 import 'domain/entities/app_notification.dart';
 import 'domain/entities/expense_entry.dart';
 import 'domain/entities/expense_group.dart';
@@ -59,7 +61,9 @@ class SplitraApp extends StatefulWidget {
 
 class _SplitraAppState extends State<SplitraApp> {
   int _selectedIndex = 0;
-  late ThemeMode _themeMode = _loadInitialThemeMode();
+  late final LocalThemeRepository _themeRepository =
+      LocalThemeRepository(widget.localStorage);
+  late ThemeMode _themeMode = _themeRepository.loadThemeMode();
   late _AppStage _stage = widget.skipIntro ? _AppStage.shell : _AppStage.splash;
   late final LocalGroupRepository _groupRepository =
       LocalGroupRepository(widget.localStorage);
@@ -93,25 +97,9 @@ class _SplitraAppState extends State<SplitraApp> {
   late String? _userEmail =
       widget.localStorage?.readString(AppConstants.userEmailKey);
 
-  ThemeMode _loadInitialThemeMode() {
-    final stored = widget.localStorage?.readString(
-      AppConstants.themeModeStorageKey,
-    );
-    return switch (stored) {
-      'dark' => ThemeMode.dark,
-      'light' => ThemeMode.light,
-      _ => ThemeMode.system,
-    };
-  }
-
   void _setThemeMode(ThemeMode mode) {
     setState(() => _themeMode = mode);
-    final value = switch (mode) {
-      ThemeMode.dark => 'dark',
-      ThemeMode.light => 'light',
-      ThemeMode.system => 'system',
-    };
-    widget.localStorage?.writeString(AppConstants.themeModeStorageKey, value);
+    _themeRepository.saveThemeMode(mode);
   }
 
   void _handleSplashFinished() {
@@ -514,6 +502,15 @@ class _SplitraAppState extends State<SplitraApp> {
       theme: AppTheme.light,
       darkTheme: AppTheme.dark,
       themeMode: _themeMode,
+      themeAnimationDuration: const Duration(milliseconds: 280),
+      themeAnimationCurve: Curves.easeOutCubic,
+      builder: (context, child) {
+        final brightness = Theme.of(context).brightness;
+        return AnnotatedRegion<SystemUiOverlayStyle>(
+          value: AppTheme.overlayStyleFor(brightness),
+          child: child ?? const SizedBox.shrink(),
+        );
+      },
       home: AnimatedSwitcher(
         duration: const Duration(milliseconds: 420),
         switchInCurve: Curves.easeOutCubic,
@@ -534,11 +531,15 @@ class _SplitraAppState extends State<SplitraApp> {
             ),
           _AppStage.login => LoginScreen(
               key: const ValueKey('login_stage'),
+              themeMode: _themeMode,
+              onThemeModeChanged: _setThemeMode,
               onAuthenticated: _handleAuthenticated,
               onOpenRegister: () => setState(() => _stage = _AppStage.register),
             ),
           _AppStage.register => RegisterScreen(
               key: const ValueKey('register_stage'),
+              themeMode: _themeMode,
+              onThemeModeChanged: _setThemeMode,
               onAuthenticated: _handleAuthenticated,
               onOpenLogin: () => setState(() => _stage = _AppStage.login),
             ),
@@ -572,6 +573,8 @@ class _SplitraAppState extends State<SplitraApp> {
                       onOpenSearch: () => _openGlobalSearch(shellContext),
                       onOpenNotifications: () =>
                           _openNotifications(shellContext),
+                      themeMode: _themeMode,
+                      onThemeModeChanged: _setThemeMode,
                       onUpdateRequestStatus: _handleUpdateRequestStatus,
                       onQuickAddExpense: () => _openQuickAdd(shellContext),
                       onCreateGroup: () => _openCreateGroup(shellContext),

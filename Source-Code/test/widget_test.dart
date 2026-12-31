@@ -99,6 +99,7 @@ void main() {
       find.descendant(of: navBar, matching: find.text('Profile')),
     );
     await tester.pumpAndSettle();
+    final segmentedFinder = find.byType(SegmentedButton<ThemeMode>);
     final profileList = find
         .descendant(
           of: find.byType(ProfileScreen),
@@ -106,16 +107,18 @@ void main() {
         )
         .first;
     await tester.scrollUntilVisible(
-      find.text('Dark'),
+      segmentedFinder,
       250,
       scrollable: profileList,
     );
-    await tester.ensureVisible(find.text('Dark'));
+    await tester.ensureVisible(segmentedFinder);
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Dark'));
+    await tester.tap(
+      find.descendant(of: segmentedFinder, matching: find.text('Dark')),
+    );
     await tester.pumpAndSettle();
     final segmented = tester.widget<SegmentedButton<ThemeMode>>(
-      find.byType(SegmentedButton<ThemeMode>),
+      segmentedFinder,
     );
     expect(segmented.selected, {ThemeMode.dark});
   });

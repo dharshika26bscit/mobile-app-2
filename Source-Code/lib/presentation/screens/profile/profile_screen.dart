@@ -14,6 +14,7 @@ import '../../widgets/profile_avatar.dart';
 import '../../widgets/profile_photo_sheet.dart';
 import '../../widgets/section_header.dart';
 import '../../widgets/splitra_app_bar.dart';
+import '../../widgets/theme_switcher_button.dart';
 
 /// User profile screen with profile photo, personal details, edit profile,
 /// change password, theme switcher, preferences, and logout confirmation.
@@ -400,6 +401,11 @@ class _ProfileScreenState extends State<ProfileScreen> {
                         ),
                       ),
                     ],
+                  ),
+                  const SizedBox(height: AppSpacing.md),
+                  ThemeModePreviewGrid(
+                    selectedMode: widget.themeMode,
+                    onChanged: widget.onThemeModeChanged,
                   ),
                   const SizedBox(height: AppSpacing.md),
                   SizedBox(

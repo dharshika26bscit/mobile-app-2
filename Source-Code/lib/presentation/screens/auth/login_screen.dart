@@ -9,6 +9,7 @@ import '../../widgets/app_card.dart';
 import '../../widgets/auth_text_field.dart';
 import '../../widgets/forgot_password_sheet.dart';
 import '../../widgets/splitra_logo.dart';
+import '../../widgets/theme_switcher_button.dart';
 
 /// Clean, responsive sign-in screen with email/password validation,
 /// show/hide password toggle, and forgot-password flow.
@@ -17,11 +18,15 @@ class LoginScreen extends StatefulWidget {
     super.key,
     required this.onAuthenticated,
     required this.onOpenRegister,
+    this.themeMode = ThemeMode.system,
+    this.onThemeModeChanged,
   });
 
   final void Function({required String name, required String email})
       onAuthenticated;
   final VoidCallback onOpenRegister;
+  final ThemeMode themeMode;
+  final ValueChanged<ThemeMode>? onThemeModeChanged;
 
   @override
   State<LoginScreen> createState() => _LoginScreenState();
@@ -75,6 +80,15 @@ class _LoginScreenState extends State<LoginScreen> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
+                  if (widget.onThemeModeChanged != null)
+                    Align(
+                      alignment: Alignment.centerRight,
+                      child: ThemeSwitcherButton(
+                        themeMode: widget.themeMode,
+                        onThemeModeChanged: widget.onThemeModeChanged!,
+                        compact: true,
+                      ),
+                    ),
                   const Center(
                     child: SplitraLogo(size: 64, onDark: false),
                   ),
