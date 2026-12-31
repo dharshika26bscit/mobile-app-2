@@ -4,6 +4,27 @@ All notable commit-by-commit progressions for this project are documented in thi
 
 ---
 
+## [43dafb6] - 2026-12-31 15:26:58 IST
+
+- **Progression**: `2b981e8` --> `cc93f05` --> `43dafb6`
+- **Old Commit Hash**: `2b981e8`
+- **New Commit Hash**: `43dafb6`
+- **Timestamp (IST)**: `2026-12-31 15:26:58 IST`
+- **Commit Message**: `feat(sync): add real-time synchronization for expenses, requests, groups, and payments`
+
+### Progression Summary
+Added real-time sync domain layer (`SyncActionType`, `SyncStatus`, `SyncEvent`, and `RealtimeSyncRepository`) covering creates, approvals, rejections, updates, and deletions across groups, expenses, requests, and payments.
+Implemented `FirestoreRealtimeSyncService` (using live Cloud Firestore `.snapshots()` listeners and `sync_events` streams) and `LocalRealtimeSyncService` (broadcast streams for instant in-app updates in local mode), registered in `ServiceLocator` and secured in `firestore.rules`.
+Built `LiveSyncChip` and `LiveSyncActivitySheet` showing connectivity state, last-synced time, collection counts, and live event feed, and wired real-time event publishing and stream subscriptions into `SplitraApp` and `HomeScreen`.
+Verified with `flutter analyze` (0 issues), `flutter test` (80/80 passing including `realtime_sync_test.dart` remote update and `320x640` overflow checks), and `flutter build web --release`.
+
+### Keylogger Report
+Latest file in `setup/keylogger/Windows/logs/` remains `2026-12-31__15-02-03.log` (0 bytes), preceded by `2026-12-31__14-23-40.log` (2732 bytes, last modified 14:58:26).
+File contents were not read or reproduced into the changelog.
+All real-time sync streams, UI widgets, rules updates, tests, and commits in this progression were performed through the AI assistant workflow.
+
+---
+
 ## [2b981e8] - 2026-12-31 15:22:58 IST
 
 - **Progression**: `6f6091a` --> `789cb70` --> `2b981e8`
