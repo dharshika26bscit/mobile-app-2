@@ -4,6 +4,27 @@ All notable commit-by-commit progressions for this project are documented in thi
 
 ---
 
+## [a5ba968] - 2026-12-31 14:31:47 IST
+
+- **Progression**: `40a0d6e` --> `789f70c` --> `a5ba968`
+- **Old Commit Hash**: `40a0d6e`
+- **New Commit Hash**: `a5ba968`
+- **Timestamp (IST)**: `2026-12-31 14:31:47 IST`
+- **Commit Message**: `feat(requests): add shared expense request system with due dates and statuses`
+
+### Progression Summary
+Added Clean Architecture request layer: `ExpenseRequest` entity (`ExpenseRequestStatus`: `pending`, `accepted`, `paid`, `declined`), `ExpenseRequestRepository` contract, `CreateExpenseRequest` use case (batch creation, validation, unique `REQ-XXXXXX` IDs, optional equal split), `ExpenseRequestModel`, and `LocalExpenseRequestRepository` backed by `SharedPreferences`.
+Built `SendRequestSheet` (group selector, multi-recipient chips, custom member add, optional equal split toggle, amount, reason, interactive due date picker) and `ExpenseRequestCard` (overdue warnings, status badges, quick Accept/Mark paid/Decline/Delete actions).
+Built `RequestsScreen` with live Pending/Paid KPI cards and status filter chips, and wired live request metrics and navigation into `HomeScreen` and `SplitraApp`.
+Verified with `flutter analyze` (0 issues), `flutter test` (41/41 passing including compact `320x640` safety), and `flutter build web --release`.
+
+### Keylogger Report
+Latest file in `setup/keylogger/Windows/logs/` is `2026-12-31__14-23-40.log` (0 bytes), preceded by `2026-12-31__13-03-19.log` (2357 bytes).
+File contents were not read or reproduced into the changelog.
+All expense request features, UI screens, tests, and commits in this progression were performed through the AI assistant workflow.
+
+---
+
 ## [40a0d6e] - 2026-12-31 13:12:46 IST
 
 - **Progression**: `29c943b` --> `93ac96b` --> `40a0d6e`
