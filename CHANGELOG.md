@@ -4,6 +4,27 @@ All notable commit-by-commit progressions for this project are documented in thi
 
 ---
 
+## [cd26ef3] - 2026-12-31 15:35:11 IST
+
+- **Progression**: `71db76b` --> `525823e` --> `cd26ef3`
+- **Old Commit Hash**: `71db76b`
+- **New Commit Hash**: `cd26ef3`
+- **Timestamp (IST)**: `2026-12-31 15:35:11 IST`
+- **Commit Message**: `fix(qa): resolve auth wiring, rounding, formatting, and storage recovery bugs`
+
+### Progression Summary
+Fixed authentication wiring bugs by connecting `LoginScreen`, `RegisterScreen`, and `ForgotPasswordSheet` to `ServiceLocator.instance.authRepository` with safe `ErrorMapper.toUserMessage` inline error banners.
+Fixed calculation/formatting bugs: tightened custom split validation in `CalculateExpenseSplit` to reject 1-paise mismatches (`diffPaise != 0`) and hardened `CurrencyFormatter.format` against `-₹0.00`, `NaN`, and `Infinity`.
+Hardened local storage decoding in `LocalExpenseRepository`, `LocalGroupRepository`, and `LocalPaymentRepository` so corrupted JSON types safely recover to seed data instead of crashing startup.
+Added `test/qa_audit_test.dart` covering all regression fixes and an end-to-end navigation smoke test across primary tabs, pushed screens, and sheets; verified `flutter analyze` (0 issues), `flutter test` (89/89 passing), and `flutter build web --release`.
+
+### Keylogger Report
+Latest file in `setup/keylogger/Windows/logs/` remains `2026-12-31__15-02-03.log` (0 bytes), preceded by `2026-12-31__14-23-40.log` (2732 bytes, last modified 14:58:26).
+File contents were not read or reproduced into the changelog.
+All QA fixes, regression tests, end-to-end smoke checks, and commits in this progression were performed through the AI assistant workflow.
+
+---
+
 ## [71db76b] - 2026-12-31 15:31:26 IST
 
 - **Progression**: `43dafb6` --> `2fbc646` --> `71db76b`
