@@ -4,6 +4,27 @@ All notable commit-by-commit progressions for this project are documented in thi
 
 ---
 
+## [6f6091a] - 2026-12-31 15:17:50 IST
+
+- **Progression**: `1f065cc` --> `954e3ea` --> `6f6091a`
+- **Old Commit Hash**: `1f065cc`
+- **New Commit Hash**: `6f6091a`
+- **Timestamp (IST)**: `2026-12-31 15:17:50 IST`
+- **Commit Message**: `feat(theme): add global dark/light mode switcher with persistent preference`
+
+### Progression Summary
+Added Clean Architecture theme persistence (`ThemeRepository` contract and `LocalThemeRepository` backed by `LocalStorageService` / `SharedPreferences`) and replaced inline theme load/save logic in `SplitraApp`.
+Expanded `AppTheme` light and dark Material 3 themes with `overlayStyleFor`, `dialogTheme`, `popupMenuTheme`, `listTileTheme`, `tabBarTheme`, `segmentedButtonTheme`, `switchTheme`, `canvasColor`, and dark-mode snackbar styling, plus a refined dark gradient for `BalanceHeroCard`.
+Built reusable `ThemeSwitcherButton` (animated light/dark toggle) and `ThemeModePreviewGrid` (Auto/Light/Dark visual tiles), wired across `HomeScreen`, `LoginScreen`, `RegisterScreen`, and `ProfileScreen` with smooth theme transitions and `AnnotatedRegion<SystemUiOverlayStyle>` sync in `SplitraApp`.
+Verified with `flutter analyze` (0 issues), `flutter test` (73/73 passing including `theme_mode_test.dart` persistence and `320x640` light/dark checks), and `flutter build web --release`.
+
+### Keylogger Report
+Latest file in `setup/keylogger/Windows/logs/` remains `2026-12-31__15-02-03.log` (0 bytes), preceded by `2026-12-31__14-23-40.log` (2732 bytes, last modified 14:58:26).
+File contents were not read or reproduced into the changelog.
+All theme repository code, theme switcher widgets, screen wiring, tests, and commits in this progression were performed through the AI assistant workflow.
+
+---
+
 ## [1f065cc] - 2026-12-31 15:11:44 IST
 
 - **Progression**: `e11c2bf` --> `2933e1a` --> `1f065cc`
