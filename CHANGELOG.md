@@ -4,6 +4,27 @@ All notable commit-by-commit progressions for this project are documented in thi
 
 ---
 
+## [4866bf7] - 2026-12-31 20:57:47 IST
+
+- **Progression**: `cd26ef3` --> `90687a0` --> `4866bf7`
+- **Old Commit Hash**: `cd26ef3`
+- **New Commit Hash**: `4866bf7`
+- **Timestamp (IST)**: `2026-12-31 20:57:47 IST`
+- **Commit Message**: `chore(release): optimize Splitra and configure Android v1.0.0 release APK`
+
+### Progression Summary
+Optimized Splitra startup and tab rendering performance by shortening `AppConstants.splashDuration` from `2400ms` to `1800ms` and isolating each tab inside a `RepaintBoundary` in `_SmoothFadeIndexedStack` (`lib/app.dart`).
+Prepared Android release configuration: added `android.permission.INTERNET` in `AndroidManifest.xml`, raised `minSdk` to `maxOf(flutter.minSdkVersion, 23)` and pinned `ndkVersion = "28.2.13676358"` (matching Firebase/plugin requirements), and added the JDK 17 Android Lint workaround (`lintVital*` disabled, `checkReleaseBuilds = false`) in `build.gradle.kts`.
+Built and verified the release Android APK (`Splitra-v1.0.0-release.apk`, 54.91 MB, SHA-256 `C9ED517AA1070066215A2E978A553F034837616D192B47F5CD9BF9076046CC5A`, icons tree-shaken 98.7%); ignored `release/*.apk` in `.gitignore` after GitHub returned HTTP 408 on the 54.91 MB git push.
+Verified with `flutter analyze` (0 issues) and `flutter test` (89/89 passing); zero existing working features were removed.
+
+### Keylogger Report
+Latest file in `setup/keylogger/Windows/logs/` is `2026-12-31__20-34-35.log` (0 bytes, last modified 20:34:35), preceded by `2026-12-31__19-21-06.log` (38 bytes, 19:23:23) and `2026-12-31__15-02-03.log` (2113 bytes, 15:36:16).
+File contents were not read or reproduced into the changelog.
+All performance optimizations, Android release configuration, APK packaging, verification, and commits in this progression were performed through the AI assistant workflow.
+
+---
+
 ## [cd26ef3] - 2026-12-31 15:35:11 IST
 
 - **Progression**: `71db76b` --> `525823e` --> `cd26ef3`
