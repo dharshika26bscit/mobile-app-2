@@ -4,6 +4,27 @@ All notable commit-by-commit progressions for this project are documented in thi
 
 ---
 
+## [0734f11] - 2026-12-31 14:46:53 IST
+
+- **Progression**: `9792224` --> `53960eb` --> `0734f11`
+- **Old Commit Hash**: `9792224`
+- **New Commit Hash**: `0734f11`
+- **Timestamp (IST)**: `2026-12-31 14:46:53 IST`
+- **Commit Message**: `feat(notifications): add in-app alerts, reminders, and notification history screen`
+
+### Progression Summary
+Added Clean Architecture notifications layer: `AppNotification` entity (`NotificationType`: `request`, `approval`, `rejection`, `paymentReminder`, `groupUpdate`), `NotificationRepository` contract, `AppNotificationModel`, and `LocalNotificationRepository` backed by `SharedPreferences`.
+Built `NotificationStyle`, `NotificationTile` (unread highlight, category badge, relative timestamps), and `NotificationsScreen` (category filter chips, unread counter, tap-to-mark-read, mark-all-read, remind-unpaid action, and clear history).
+Wired automatic notification creation in `SplitraApp` for new expense requests, approvals, rejections, payment confirmations/reminders, and group creation/updates, and connected the `HomeScreen` bell badge to open `NotificationsScreen`.
+Verified with `flutter analyze` (0 issues), `flutter test` (49/49 passing including compact `320x640` overflow check), and `flutter build web --release`.
+
+### Keylogger Report
+Latest file in `setup/keylogger/Windows/logs/` remains `2026-12-31__14-23-40.log` (0 bytes), preceded by `2026-12-31__13-03-19.log` (2357 bytes).
+File contents were not read or reproduced into the changelog.
+All notification features, history UI, tests, and commits in this progression were performed through the AI assistant workflow.
+
+---
+
 ## [9792224] - 2026-12-31 14:40:17 IST
 
 - **Progression**: `8998d38` --> `665c94f` --> `9792224`
