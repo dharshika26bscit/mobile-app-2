@@ -31,6 +31,7 @@ import 'presentation/screens/payments/payments_screen.dart';
 import 'presentation/screens/profile/profile_screen.dart';
 import 'presentation/screens/reminders/reminders_screen.dart';
 import 'presentation/screens/requests/requests_screen.dart';
+import 'presentation/screens/search/global_search_screen.dart';
 import 'presentation/screens/splash/splash_screen.dart';
 import 'presentation/widgets/create_group_sheet.dart';
 
@@ -438,6 +439,18 @@ class _SplitraAppState extends State<SplitraApp> {
     );
   }
 
+  Future<void> _openGlobalSearch(BuildContext context) async {
+    await GlobalSearchScreen.open(
+      context,
+      groups: _groups,
+      expenses: _expenses,
+      payments: _payments,
+      onUpdateGroup: _handleUpdateGroup,
+      onDeleteExpense: _handleDeleteExpense,
+      onUpdatePayment: _handleUpdatePayment,
+    );
+  }
+
   Future<void> _openRequests(BuildContext context) async {
     await RequestsScreen.open(
       context,
@@ -535,6 +548,7 @@ class _SplitraAppState extends State<SplitraApp> {
                       onOpenPayments: () => _openPayments(shellContext),
                       onOpenAnalytics: () => _openAnalytics(shellContext),
                       onOpenReminders: () => _openReminders(shellContext),
+                      onOpenSearch: () => _openGlobalSearch(shellContext),
                       onOpenNotifications: () =>
                           _openNotifications(shellContext),
                       onUpdateRequestStatus: _handleUpdateRequestStatus,

@@ -41,6 +41,7 @@ class HomeScreen extends StatelessWidget {
     this.onOpenPayments,
     this.onOpenAnalytics,
     this.onOpenReminders,
+    this.onOpenSearch,
     this.onOpenNotifications,
     this.onUpdateRequestStatus,
     this.onUpdateGroup,
@@ -60,6 +61,7 @@ class HomeScreen extends StatelessWidget {
   final VoidCallback? onOpenPayments;
   final VoidCallback? onOpenAnalytics;
   final VoidCallback? onOpenReminders;
+  final VoidCallback? onOpenSearch;
   final VoidCallback? onOpenNotifications;
   final Future<void> Function(
     String requestId,
@@ -247,7 +249,43 @@ class HomeScreen extends StatelessWidget {
                 ),
               ],
             ),
-            const SizedBox(height: AppSpacing.xl),
+            if (onOpenSearch != null) ...[
+              const SizedBox(height: AppSpacing.lg),
+              AppCard(
+                onTap: onOpenSearch,
+                padding: const EdgeInsets.symmetric(
+                  horizontal: AppSpacing.lg,
+                  vertical: AppSpacing.md,
+                ),
+                child: Row(
+                  children: [
+                    Icon(
+                      Icons.search_rounded,
+                      size: 20,
+                      color: colors.onSurfaceVariant,
+                    ),
+                    const SizedBox(width: AppSpacing.sm),
+                    Expanded(
+                      child: Text(
+                        AppStrings.globalSearchHint,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: theme.textTheme.bodyMedium?.copyWith(
+                          color: colors.onSurfaceVariant,
+                        ),
+                      ),
+                    ),
+                    const SizedBox(width: AppSpacing.xs),
+                    Icon(
+                      Icons.tune_rounded,
+                      size: 18,
+                      color: colors.primary,
+                    ),
+                  ],
+                ),
+              ),
+            ],
+            const SizedBox(height: AppSpacing.lg),
             BalanceHeroCard(
               netBalance: PreviewData.netBalance,
               youAreOwed: PreviewData.totalOwed,

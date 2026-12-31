@@ -202,6 +202,17 @@ abstract final class AppStrings {
   static const String noPaymentsMessage =
       'Try adjusting the status or group filter to view member balances.';
 
+  // Global search
+  static const String globalSearchTitle = 'Global search';
+  static const String globalSearchHint =
+      'Search groups, members, expenses, transactions...';
+  static const String filtersLabel = 'Filters';
+  static const String applyFiltersCta = 'Apply filters';
+  static const String resetFiltersCta = 'Reset all';
+  static const String noSearchResultsTitle = 'No matching results';
+  static const String noSearchResultsMessage =
+      'Try a different search keyword or adjust your date, amount, category, or status filters.';
+
   // Automatic reminders
   static const String remindersTitle = 'Reminders';
   static const String remindersActiveSection = 'Active reminders';
