@@ -4,6 +4,27 @@ All notable commit-by-commit progressions for this project are documented in thi
 
 ---
 
+## [6df50ab] - 2026-12-31 11:11:43 IST
+
+- **Progression**: `a95a8d8` --> `6df50ab`
+- **Old Commit Hash**: `a95a8d8`
+- **New Commit Hash**: `6df50ab`
+- **Timestamp (IST)**: `2026-12-31 11:11:43 IST`
+- **Commit Message**: `feat(setup): scaffold Splitra app with clean architecture and reusable widgets`
+
+### Progression Summary
+Rebranded the Flutter template in `Source-Code/` from `rainwater_calculator` to `splitra` (`com.example.splitra`) across Dart, Android, and Web configs.
+Established a Clean Architecture folder layout under `lib/` (`core/`, `data/`, `domain/`, `presentation/`, `di/`) with Material 3 light/dark themes and local storage setup.
+Added reusable UI components (`AppButton`, `AppCard`, `EmptyStateView`, `SectionHeader`, `SplitraAppBar`, `SummaryStatCard`) and a 4-tab navigation shell (Home, Groups, Activity, Profile).
+Verified with `flutter analyze` (0 issues), `flutter test` (4/4 passing), and `flutter build web --release`.
+
+### Keylogger Report
+Latest file in `setup/keylogger/Windows/logs/` is `2026-12-31__11-00-11.log` (11 bytes), preceded by `2026-12-31__10-54-25.log` (790 bytes).
+File contents were not read or reproduced into the changelog.
+All project scaffolding, verification, and commits in this progression were performed through the AI assistant workflow.
+
+---
+
 ## [a2b4a70] - 2026-12-10 23:51:22 IST
 
 - **Progression**: `a46535e` --> `57bde24` --> `a2b4a70`
