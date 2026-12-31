@@ -122,15 +122,17 @@ abstract final class AppStrings {
   static const String memberAddedMessage = 'Added to group';
   static const String removeMember = 'Remove member';
 
-  // Activity screen
+  // Activity / Transaction history screen
   static const String activitySummary = 'Monthly summary';
   static const String totalSplitLabel = 'Total split';
   static const String settlementsLabel = 'Settlements';
   static const String thisWeek = 'This week';
   static const String earlier = 'Earlier';
-  static const String noActivityTitle = 'No matching activity';
+  static const String searchTransactionsHint =
+      'Search title, group, ID, or category...';
+  static const String noActivityTitle = 'No matching transactions';
   static const String noActivityMessage =
-      'Try switching the filter to see all expenses and settlements.';
+      'Try another keyword or clear your search and filter options.';
 
   // Expense entry & details
   static const String quickAddTitle = 'Add shared expense';

@@ -478,8 +478,10 @@ class _SplitraAppState extends State<SplitraApp> {
                     ),
                     ActivityScreen(
                       expenses: _expenses,
+                      payments: _payments,
                       onAddExpense: () => _openQuickAdd(shellContext),
                       onDeleteExpense: _handleDeleteExpense,
+                      onUpdatePayment: _handleUpdatePayment,
                     ),
                     ProfileScreen(
                       themeMode: _themeMode,
