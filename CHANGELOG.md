@@ -4,6 +4,27 @@ All notable commit-by-commit progressions for this project are documented in thi
 
 ---
 
+## [2b981e8] - 2026-12-31 15:22:58 IST
+
+- **Progression**: `6f6091a` --> `789cb70` --> `2b981e8`
+- **Old Commit Hash**: `6f6091a`
+- **New Commit Hash**: `2b981e8`
+- **Timestamp (IST)**: `2026-12-31 15:22:58 IST`
+- **Commit Message**: `feat(firebase): integrate Firebase Auth, Cloud Firestore sync, and security rules`
+
+### Progression Summary
+Added official Firebase packages (`firebase_core 5.3.0`, `firebase_auth 7.2.0`, `cloud_firestore 7.3.0`), `lib/firebase_options.dart` template with safe `isConfigured` check, and `FirebaseBootstrap` initializer with automatic local-mode fallback when credentials are not yet configured.
+Implemented Clean Architecture auth layer (`AuthUser`, `AuthException`, `AuthRepository`, `FirebaseAuthRepository` with friendly error mapping, and `LocalAuthFallbackRepository`) plus `FirestoreCollections` and `FirestoreSyncService` covering `users`, `groups`, `expenses`, `expense_requests`, and `payments` with owner/member metadata payloads.
+Authored strict `firestore.rules` (enforcing authentication, owner/member access, and schema/amount/status validation), `firebase.json`, and `FIREBASE_SETUP.md`; wired `ServiceLocator`, `SplitraApp` sign-out, and a live Firebase & Firestore status tile on `ProfileScreen`.
+Verified with `flutter analyze` (0 issues), `flutter test` (77/77 passing including `firebase_integration_test.dart`), and `flutter build web --release`.
+
+### Keylogger Report
+Latest file in `setup/keylogger/Windows/logs/` remains `2026-12-31__15-02-03.log` (0 bytes), preceded by `2026-12-31__14-23-40.log` (2732 bytes, last modified 14:58:26).
+File contents were not read or reproduced into the changelog.
+All Firebase configuration, repositories, security rules, tests, and commits in this progression were performed through the AI assistant workflow.
+
+---
+
 ## [6f6091a] - 2026-12-31 15:17:50 IST
 
 - **Progression**: `1f065cc` --> `954e3ea` --> `6f6091a`
