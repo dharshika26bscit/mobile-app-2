@@ -113,6 +113,15 @@ class _SplitraAppState extends State<SplitraApp> {
     await _groupRepository.saveGroups(_groups);
   }
 
+  Future<void> _handleUpdateGroup(ExpenseGroup updated) async {
+    setState(() {
+      _groups = _groups
+          .map((group) => group.id == updated.id ? updated : group)
+          .toList();
+    });
+    await _groupRepository.saveGroups(_groups);
+  }
+
   Future<void> _openCreateGroup(BuildContext context) async {
     final created = await CreateGroupSheet.show(
       context,
@@ -188,10 +197,12 @@ class _SplitraAppState extends State<SplitraApp> {
                       onOpenActivity: () => _selectTab(2),
                       onQuickAddExpense: () => _openQuickAdd(shellContext),
                       onCreateGroup: () => _openCreateGroup(shellContext),
+                      onUpdateGroup: _handleUpdateGroup,
                     ),
                     GroupsScreen(
                       groups: _groups,
                       onCreateGroup: _handleCreateGroup,
+                      onUpdateGroup: _handleUpdateGroup,
                       initialMember: _userName,
                     ),
                     const ActivityScreen(),

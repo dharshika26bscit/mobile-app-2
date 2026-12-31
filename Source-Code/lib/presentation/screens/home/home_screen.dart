@@ -29,6 +29,7 @@ class HomeScreen extends StatelessWidget {
     required this.onQuickAddExpense,
     required this.onCreateGroup,
     required this.groups,
+    this.onUpdateGroup,
     this.userName,
   });
 
@@ -37,6 +38,7 @@ class HomeScreen extends StatelessWidget {
   final VoidCallback onQuickAddExpense;
   final VoidCallback onCreateGroup;
   final List<ExpenseGroup> groups;
+  final Future<void> Function(ExpenseGroup group)? onUpdateGroup;
   final String? userName;
 
   void _showPreviewNotice(BuildContext context, String message) {
@@ -242,7 +244,11 @@ class HomeScreen extends StatelessWidget {
                   .map(
                     (group) => GroupPreviewCard(
                       group: group,
-                      onTap: () => GroupDetailsSheet.show(context, group),
+                      onTap: () => GroupDetailsSheet.show(
+                        context,
+                        group,
+                        onGroupUpdated: onUpdateGroup,
+                      ),
                     ),
                   )
                   .toList(),

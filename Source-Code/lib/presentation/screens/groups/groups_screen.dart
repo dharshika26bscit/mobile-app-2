@@ -18,11 +18,13 @@ class GroupsScreen extends StatefulWidget {
     super.key,
     required this.groups,
     required this.onCreateGroup,
+    this.onUpdateGroup,
     this.initialMember,
   });
 
   final List<ExpenseGroup> groups;
   final Future<void> Function(ExpenseGroup group) onCreateGroup;
+  final Future<void> Function(ExpenseGroup group)? onUpdateGroup;
   final String? initialMember;
 
   @override
@@ -181,6 +183,8 @@ class _GroupsScreenState extends State<GroupsScreen> {
                                           onTap: () => GroupDetailsSheet.show(
                                             context,
                                             groups[i + c],
+                                            onGroupUpdated:
+                                                widget.onUpdateGroup,
                                           ),
                                         )
                                       : const SizedBox.shrink(),

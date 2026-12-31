@@ -105,6 +105,21 @@ abstract final class AppStrings {
   static const String createGroupCta = 'Create group';
   static const String copyGroupIdTooltip = 'Copy group ID';
   static const String groupIdCopied = 'Group ID copied to clipboard';
+  static const String addMemberTitle = 'Add group member';
+  static const String addMemberSubtitle =
+      'Invite someone by name, email address, or shareable link.';
+  static const String inviteByName = 'Name';
+  static const String inviteByEmail = 'Email';
+  static const String inviteByLink = 'Link';
+  static const String memberRoleLabel = 'Member role';
+  static const String inviteLinkLabel = 'Invitation link';
+  static const String copyInviteLink = 'Copy link';
+  static const String inviteLinkCopied = 'Invitation link copied to clipboard';
+  static const String sendInviteCta = 'Send invitation';
+  static const String saveInviteLinkCta = 'Add link invite';
+  static const String addMemberConfirmCta = 'Add member';
+  static const String memberAddedMessage = 'Added to group';
+  static const String removeMember = 'Remove member';
 
   // Activity screen
   static const String activitySummary = 'Monthly summary';
