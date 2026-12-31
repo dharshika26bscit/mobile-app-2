@@ -7,35 +7,69 @@ abstract final class AppStrings {
   static const String navProfile = 'Profile';
 
   // Home screen
-  static const String welcomeTitle = 'Welcome to Splitra';
-  static const String welcomeSubtitle =
-      'Track shared expenses, split bills fairly, and settle balances effortlessly.';
+  static const String greetingSubtitle = 'Ready to split smarter today?';
   static const String balanceOverview = 'Balance overview';
   static const String youAreOwed = 'You are owed';
   static const String youOwe = 'You owe';
   static const String netBalance = 'Net balance';
   static const String quickActions = 'Quick actions';
-  static const String createGroup = 'Create group';
   static const String addExpense = 'Add expense';
-  static const String viewGroups = 'View groups';
-  static const String getStartedCta = 'Get started';
+  static const String createGroup = 'New group';
+  static const String settleUp = 'Settle up';
+  static const String scanBill = 'Scan bill';
+  static const String yourGroups = 'Your groups';
+  static const String recentActivity = 'Recent activity';
+  static const String seeAll = 'See all';
+  static const String settledBadge = 'Settled up';
+  static const String previewBanner = 'UI preview data';
   static const String comingSoonMessage =
-      'This feature will be available in the next step.';
+      'Full interactive data persistence comes in the next step.';
 
-  // Empty states
-  static const String noGroupsTitle = 'No groups yet';
-  static const String noGroupsMessage =
-      'Create a group for trips, roommates, or dinners to start splitting bills.';
-  static const String noActivityTitle = 'No recent activity';
+  // Groups screen
+  static const String searchGroupsHint = 'Search groups...';
+  static const String noMatchingGroupsTitle = 'No matching groups';
+  static const String noMatchingGroupsMessage =
+      'Try another keyword or clear the category filter.';
+  static const String clearFilter = 'Clear filter';
+
+  // Activity screen
+  static const String activitySummary = 'Monthly summary';
+  static const String totalSplitLabel = 'Total split';
+  static const String settlementsLabel = 'Settlements';
+  static const String thisWeek = 'This week';
+  static const String earlier = 'Earlier';
+  static const String noActivityTitle = 'No matching activity';
   static const String noActivityMessage =
-      'Shared expenses and settlements will appear here as you add them.';
+      'Try switching the filter to see all expenses and settlements.';
+
+  // Quick add bottom sheet
+  static const String quickAddTitle = 'Add shared expense';
+  static const String quickAddSubtitle =
+      'Preview how quickly you can log and split a bill.';
+  static const String expenseTitleLabel = 'Description';
+  static const String expenseTitleHint = 'e.g. Weekend dinner';
+  static const String expenseAmountLabel = 'Amount';
+  static const String expenseAmountHint = '0.00';
+  static const String splitTypeLabel = 'Split method';
+  static const String splitEqually = 'Equal';
+  static const String splitExact = 'Exact';
+  static const String splitPercent = 'Percent';
+  static const String savePreviewCta = 'Save expense (preview)';
 
   // Profile screen
   static const String profileTitle = 'Profile';
+  static const String profileSubtitle = 'Smart Bill Splitter';
   static const String appearance = 'Appearance';
-  static const String darkMode = 'Dark mode';
-  static const String darkModeSubtitle = 'Use a darker theme in low light';
+  static const String themeModeLabel = 'Theme mode';
+  static const String themeSystem = 'Auto';
+  static const String themeLight = 'Light';
+  static const String themeDark = 'Dark';
+  static const String preferences = 'Preferences';
   static const String defaultCurrency = 'Default currency';
+  static const String notifications = 'Smart reminders';
+  static const String notificationsSubtitle =
+      'Gentle nudges for unsettled balances';
+  static const String aboutSplitra = 'About Splitra';
   static const String appVersionLabel = 'App version';
   static const String architectureLabel = 'Clean Architecture';
 }

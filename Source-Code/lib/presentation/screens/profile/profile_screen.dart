@@ -3,124 +3,258 @@ import 'package:material_ui/material_ui.dart';
 import '../../../core/constants/app_constants.dart';
 import '../../../core/constants/app_spacing.dart';
 import '../../../core/constants/app_strings.dart';
+import '../../../core/theme/app_colors.dart';
+import '../../../core/utils/responsive.dart';
 import '../../widgets/app_card.dart';
+import '../../widgets/category_icon_badge.dart';
 import '../../widgets/section_header.dart';
 import '../../widgets/splitra_app_bar.dart';
 
-/// Profile and application preferences screen.
-class ProfileScreen extends StatelessWidget {
+/// Polished profile and preferences screen with theme mode switcher.
+class ProfileScreen extends StatefulWidget {
   const ProfileScreen({
     super.key,
-    required this.isDarkMode,
-    required this.onToggleDarkMode,
+    required this.themeMode,
+    required this.onThemeModeChanged,
   });
 
-  final bool isDarkMode;
-  final ValueChanged<bool> onToggleDarkMode;
+  final ThemeMode themeMode;
+  final ValueChanged<ThemeMode> onThemeModeChanged;
+
+  @override
+  State<ProfileScreen> createState() => _ProfileScreenState();
+}
+
+class _ProfileScreenState extends State<ProfileScreen> {
+  bool _remindersEnabled = true;
 
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final colors = theme.colorScheme;
+    final paddingH = Responsive.horizontalPadding(context);
 
     return Scaffold(
       appBar: const SplitraAppBar(title: AppStrings.profileTitle),
-      body: ListView(
-        padding: const EdgeInsets.fromLTRB(
-          AppSpacing.xl,
-          AppSpacing.sm,
-          AppSpacing.xl,
-          AppSpacing.xxl,
-        ),
-        children: [
-          AppCard(
-            child: Row(
-              children: [
-                CircleAvatar(
-                  radius: 28,
-                  backgroundColor: colors.primaryContainer,
-                  foregroundColor: colors.primary,
-                  child: const Icon(Icons.person_rounded, size: 30),
+      body: ResponsiveContainer(
+        child: ListView(
+          padding: EdgeInsets.fromLTRB(
+            paddingH,
+            AppSpacing.sm,
+            paddingH,
+            100,
+          ),
+          children: [
+            ClipRRect(
+              borderRadius: BorderRadius.circular(AppSpacing.radiusXl),
+              child: Container(
+                padding: const EdgeInsets.all(AppSpacing.xl),
+                decoration: const BoxDecoration(
+                  gradient: LinearGradient(
+                    colors: [AppColors.primaryDeep, AppColors.secondary],
+                    begin: Alignment.topLeft,
+                    end: Alignment.bottomRight,
+                  ),
                 ),
-                const SizedBox(width: AppSpacing.lg),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        AppConstants.appName,
-                        style: theme.textTheme.titleLarge,
+                child: Row(
+                  children: [
+                    Container(
+                      width: 60,
+                      height: 60,
+                      decoration: BoxDecoration(
+                        color: Colors.white.withValues(alpha: 0.2),
+                        shape: BoxShape.circle,
+                        border: Border.all(
+                          color: Colors.white.withValues(alpha: 0.35),
+                          width: 2,
+                        ),
                       ),
-                      const SizedBox(height: AppSpacing.xs),
-                      Text(
-                        AppConstants.appTagline,
-                        style: theme.textTheme.bodyMedium?.copyWith(
-                          color: colors.onSurfaceVariant,
+                      child: const Icon(
+                        Icons.person_rounded,
+                        size: 32,
+                        color: Colors.white,
+                      ),
+                    ),
+                    const SizedBox(width: AppSpacing.lg),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            AppConstants.appName,
+                            style: theme.textTheme.titleLarge?.copyWith(
+                              color: Colors.white,
+                            ),
+                          ),
+                          const SizedBox(height: AppSpacing.xxs),
+                          Text(
+                            AppStrings.profileSubtitle,
+                            style: theme.textTheme.bodyMedium?.copyWith(
+                              color: Colors.white.withValues(alpha: 0.85),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                    Container(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: AppSpacing.md,
+                        vertical: AppSpacing.xs,
+                      ),
+                      decoration: BoxDecoration(
+                        color: Colors.white.withValues(alpha: 0.18),
+                        borderRadius:
+                            BorderRadius.circular(AppSpacing.radiusPill),
+                      ),
+                      child: Text(
+                        'v${AppConstants.appVersion}',
+                        style: theme.textTheme.labelMedium?.copyWith(
+                          color: Colors.white,
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+            const SizedBox(height: AppSpacing.xxl),
+            const SectionHeader(title: AppStrings.appearance),
+            const SizedBox(height: AppSpacing.sm),
+            AppCard(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Row(
+                    children: [
+                      const CategoryIconBadge(
+                        icon: Icons.palette_outlined,
+                        color: AppColors.primarySeed,
+                        size: 38,
+                        iconSize: 20,
+                      ),
+                      const SizedBox(width: AppSpacing.md),
+                      Expanded(
+                        child: Text(
+                          AppStrings.themeModeLabel,
+                          style: theme.textTheme.titleMedium,
                         ),
                       ),
                     ],
                   ),
-                ),
-              ],
-            ),
-          ),
-          const SizedBox(height: AppSpacing.xxl),
-          const SectionHeader(title: AppStrings.appearance),
-          const SizedBox(height: AppSpacing.sm),
-          AppCard(
-            padding: const EdgeInsets.symmetric(
-              horizontal: AppSpacing.lg,
-              vertical: AppSpacing.xs,
-            ),
-            child: SwitchListTile(
-              contentPadding: EdgeInsets.zero,
-              secondary: Icon(
-                isDarkMode ? Icons.dark_mode_rounded : Icons.light_mode_rounded,
+                  const SizedBox(height: AppSpacing.md),
+                  SizedBox(
+                    width: double.infinity,
+                    child: SegmentedButton<ThemeMode>(
+                      segments: const [
+                        ButtonSegment(
+                          value: ThemeMode.system,
+                          icon: Icon(Icons.brightness_auto_rounded, size: 18),
+                          label: Text(AppStrings.themeSystem),
+                        ),
+                        ButtonSegment(
+                          value: ThemeMode.light,
+                          icon: Icon(Icons.light_mode_rounded, size: 18),
+                          label: Text(AppStrings.themeLight),
+                        ),
+                        ButtonSegment(
+                          value: ThemeMode.dark,
+                          icon: Icon(Icons.dark_mode_rounded, size: 18),
+                          label: Text(AppStrings.themeDark),
+                        ),
+                      ],
+                      selected: {widget.themeMode},
+                      onSelectionChanged: (selection) {
+                        widget.onThemeModeChanged(selection.first);
+                      },
+                    ),
+                  ),
+                ],
               ),
-              title: const Text(AppStrings.darkMode),
-              subtitle: const Text(AppStrings.darkModeSubtitle),
-              value: isDarkMode,
-              onChanged: onToggleDarkMode,
             ),
-          ),
-          const SizedBox(height: AppSpacing.xxl),
-          const SectionHeader(title: AppConstants.appName),
-          const SizedBox(height: AppSpacing.sm),
-          AppCard(
-            padding: EdgeInsets.zero,
-            child: Column(
-              children: [
-                ListTile(
-                  leading: const Icon(Icons.currency_rupee_rounded),
-                  title: const Text(AppStrings.defaultCurrency),
-                  trailing: Text(
-                    AppConstants.defaultCurrencyCode,
-                    style: theme.textTheme.labelLarge?.copyWith(
-                      color: colors.primary,
+            const SizedBox(height: AppSpacing.xxl),
+            const SectionHeader(title: AppStrings.preferences),
+            const SizedBox(height: AppSpacing.sm),
+            AppCard(
+              padding: EdgeInsets.zero,
+              child: Column(
+                children: [
+                  SwitchListTile(
+                    contentPadding: const EdgeInsets.symmetric(
+                      horizontal: AppSpacing.lg,
+                      vertical: AppSpacing.xs,
+                    ),
+                    secondary: const CategoryIconBadge(
+                      icon: Icons.notifications_active_outlined,
+                      color: AppColors.accent,
+                      size: 38,
+                      iconSize: 20,
+                    ),
+                    title: const Text(AppStrings.notifications),
+                    subtitle: const Text(AppStrings.notificationsSubtitle),
+                    value: _remindersEnabled,
+                    onChanged: (value) =>
+                        setState(() => _remindersEnabled = value),
+                  ),
+                  const Divider(height: 1, indent: 70),
+                  ListTile(
+                    leading: const CategoryIconBadge(
+                      icon: Icons.currency_rupee_rounded,
+                      color: AppColors.settled,
+                      size: 38,
+                      iconSize: 20,
+                    ),
+                    title: const Text(AppStrings.defaultCurrency),
+                    trailing: Text(
+                      AppConstants.defaultCurrencyCode,
+                      style: theme.textTheme.labelLarge?.copyWith(
+                        color: colors.primary,
+                      ),
                     ),
                   ),
-                ),
-                const Divider(height: 1),
-                ListTile(
-                  leading: const Icon(Icons.info_outline_rounded),
-                  title: const Text(AppStrings.appVersionLabel),
-                  trailing: Text(
-                    AppConstants.appVersion,
-                    style: theme.textTheme.labelLarge?.copyWith(
-                      color: colors.onSurfaceVariant,
+                ],
+              ),
+            ),
+            const SizedBox(height: AppSpacing.xxl),
+            const SectionHeader(title: AppStrings.aboutSplitra),
+            const SizedBox(height: AppSpacing.sm),
+            AppCard(
+              padding: EdgeInsets.zero,
+              child: Column(
+                children: [
+                  ListTile(
+                    leading: const CategoryIconBadge(
+                      icon: Icons.info_outline_rounded,
+                      color: AppColors.travel,
+                      size: 38,
+                      iconSize: 20,
+                    ),
+                    title: const Text(AppStrings.appVersionLabel),
+                    trailing: Text(
+                      AppConstants.appVersion,
+                      style: theme.textTheme.labelLarge?.copyWith(
+                        color: colors.onSurfaceVariant,
+                      ),
                     ),
                   ),
-                ),
-                const Divider(height: 1),
-                const ListTile(
-                  leading: Icon(Icons.layers_outlined),
-                  title: Text(AppStrings.architectureLabel),
-                  trailing: Icon(Icons.check_circle_outline_rounded),
-                ),
-              ],
+                  const Divider(height: 1, indent: 70),
+                  ListTile(
+                    leading: const CategoryIconBadge(
+                      icon: Icons.layers_outlined,
+                      color: AppColors.home,
+                      size: 38,
+                      iconSize: 20,
+                    ),
+                    title: const Text(AppStrings.architectureLabel),
+                    trailing: Icon(
+                      Icons.check_circle_rounded,
+                      color: AppColors.positiveFor(theme.brightness),
+                    ),
+                  ),
+                ],
+              ),
             ),
-          ),
-        ],
+          ],
+        ),
       ),
     );
   }

@@ -1,7 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 /// Variants supported by [AppButton].
-enum AppButtonVariant { primary, secondary, text }
+enum AppButtonVariant { primary, secondary, tonal, text }
 
 /// Reusable action button enforcing Splitra's sizing and Material 3 styling.
 class AppButton extends StatelessWidget {
@@ -30,6 +30,16 @@ class AppButton extends StatelessWidget {
               label: Text(label),
             )
           : FilledButton(
+              onPressed: onPressed,
+              child: Text(label),
+            ),
+      AppButtonVariant.tonal => icon != null
+          ? FilledButton.tonalIcon(
+              onPressed: onPressed,
+              icon: Icon(icon),
+              label: Text(label),
+            )
+          : FilledButton.tonal(
               onPressed: onPressed,
               child: Text(label),
             ),

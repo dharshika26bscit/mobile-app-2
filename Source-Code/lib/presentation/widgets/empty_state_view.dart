@@ -3,7 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../core/constants/app_spacing.dart';
 import 'app_button.dart';
 
-/// Reusable empty-state placeholder for lists and sections without data yet.
+/// Reusable empty-state placeholder with soft concentric icon styling.
 class EmptyStateView extends StatelessWidget {
   const EmptyStateView({
     super.key,
@@ -32,13 +32,23 @@ class EmptyStateView extends StatelessWidget {
           mainAxisSize: MainAxisSize.min,
           children: [
             Container(
-              width: 72,
-              height: 72,
+              width: 96,
+              height: 96,
               decoration: BoxDecoration(
-                color: colors.primaryContainer.withValues(alpha: 0.65),
+                color: colors.primaryContainer.withValues(alpha: 0.35),
                 shape: BoxShape.circle,
               ),
-              child: Icon(icon, size: 34, color: colors.primary),
+              child: Center(
+                child: Container(
+                  width: 68,
+                  height: 68,
+                  decoration: BoxDecoration(
+                    color: colors.primaryContainer.withValues(alpha: 0.8),
+                    shape: BoxShape.circle,
+                  ),
+                  child: Icon(icon, size: 32, color: colors.primary),
+                ),
+              ),
             ),
             const SizedBox(height: AppSpacing.lg),
             Text(
@@ -58,7 +68,8 @@ class EmptyStateView extends StatelessWidget {
               const SizedBox(height: AppSpacing.xl),
               AppButton(
                 label: actionLabel!,
-                icon: Icons.add_rounded,
+                icon: Icons.filter_alt_off_rounded,
+                variant: AppButtonVariant.tonal,
                 onPressed: onAction,
               ),
             ],
