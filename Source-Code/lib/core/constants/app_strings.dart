@@ -73,6 +73,7 @@ abstract final class AppStrings {
   static const String addExpense = 'Add expense';
   static const String createGroup = 'New group';
   static const String settleUp = 'Settle up';
+  static const String sendRequest = 'Request';
   static const String scanBill = 'Scan bill';
   static const String yourGroups = 'Group summaries';
   static const String recentActivity = 'Recent activity';
@@ -157,6 +158,27 @@ abstract final class AppStrings {
   static const String splitExact = 'Exact';
   static const String splitPercent = 'Percent';
   static const String savePreviewCta = 'Save expense (preview)';
+
+  // Expense requests
+  static const String requestsTitle = 'Expense requests';
+  static const String requestsSubtitle = 'Track shared payment requests';
+  static const String sendRequestTitle = 'Send expense request';
+  static const String sendRequestSubtitle =
+      'Request a shared share from one or more group members.';
+  static const String requestRecipientLabel = 'Send to';
+  static const String requestAmountLabel = 'Amount per person';
+  static const String requestTotalAmountLabel = 'Total amount to split';
+  static const String requestReasonLabel = 'Reason';
+  static const String requestReasonHint = 'e.g. Goa villa deposit share';
+  static const String requestDueDateLabel = 'Due date';
+  static const String requestStatusLabel = 'Status';
+  static const String sendRequestCta = 'Send request';
+  static const String splitAcrossSelected = 'Split total equally';
+  static const String requestSentMessage = 'Expense request sent';
+  static const String noRequestsTitle = 'No expense requests';
+  static const String noRequestsMessage =
+      'Send a shared expense request to remind group members what they owe.';
+  static const String deleteRequest = 'Delete request';
 
   // Profile screen
   static const String profileTitle = 'Profile';

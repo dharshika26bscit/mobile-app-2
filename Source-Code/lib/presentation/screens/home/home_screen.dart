@@ -8,6 +8,7 @@ import '../../../core/utils/currency_formatter.dart';
 import '../../../core/utils/responsive.dart';
 import '../../../domain/entities/expense_entry.dart';
 import '../../../domain/entities/expense_group.dart';
+import '../../../domain/entities/expense_request.dart';
 import '../../models/preview_data.dart';
 import '../../widgets/activity_tile.dart';
 import '../../widgets/app_card.dart';
@@ -32,6 +33,8 @@ class HomeScreen extends StatelessWidget {
     required this.onCreateGroup,
     required this.groups,
     required this.expenses,
+    this.requests = const [],
+    this.onOpenRequests,
     this.onUpdateGroup,
     this.userName,
   });
@@ -42,6 +45,8 @@ class HomeScreen extends StatelessWidget {
   final VoidCallback onCreateGroup;
   final List<ExpenseGroup> groups;
   final List<ExpenseEntry> expenses;
+  final List<ExpenseRequest> requests;
+  final VoidCallback? onOpenRequests;
   final Future<void> Function(ExpenseGroup group)? onUpdateGroup;
   final String? userName;
 
@@ -84,12 +89,27 @@ class HomeScreen extends StatelessWidget {
         onTap: () => _showPreviewNotice(context, AppStrings.comingSoonMessage),
       ),
       QuickActionTile(
-        icon: Icons.document_scanner_rounded,
-        label: AppStrings.scanBill,
+        icon: Icons.send_rounded,
+        label: AppStrings.sendRequest,
         color: AppColors.accent,
-        onTap: () => _showPreviewNotice(context, AppStrings.comingSoonMessage),
+        onTap: onOpenRequests ??
+            () => _showPreviewNotice(context, AppStrings.comingSoonMessage),
       ),
     ];
+
+    final openRequests = requests
+        .where(
+          (r) =>
+              r.status == ExpenseRequestStatus.pending ||
+              r.status == ExpenseRequestStatus.accepted,
+        )
+        .toList();
+    final pendingTotal =
+        openRequests.fold<double>(0, (sum, r) => sum + r.amount);
+    final paidRequests = requests
+        .where((r) => r.status == ExpenseRequestStatus.paid)
+        .toList();
+    final paidTotal = paidRequests.fold<double>(0, (sum, r) => sum + r.amount);
 
     final totalExpensesAmount = expenses.fold<double>(
       0,
@@ -107,23 +127,21 @@ class HomeScreen extends StatelessWidget {
     );
     final pendingRequestsCard = SummaryStatCard(
       label: AppStrings.pendingRequests,
-      value: '${PreviewData.pendingRequestsCount} pending',
-      subtitle:
-          '${CurrencyFormatter.format(PreviewData.pendingRequestsTotal)} awaiting',
+      value: '${openRequests.length} pending',
+      subtitle: '${CurrencyFormatter.format(pendingTotal)} awaiting',
       badgeText: 'Action due',
       icon: Icons.hourglass_top_rounded,
       accentColor: AppColors.accent,
-      onTap: onOpenActivity,
+      onTap: onOpenRequests ?? onOpenActivity,
     );
     final completedPaymentsCard = SummaryStatCard(
       label: AppStrings.completedPayments,
-      value: '${PreviewData.completedPaymentsCount} settled',
-      subtitle:
-          '${CurrencyFormatter.format(PreviewData.completedPaymentsTotal)} cleared',
+      value: '${paidRequests.length} settled',
+      subtitle: '${CurrencyFormatter.format(paidTotal)} cleared',
       badgeText: 'Completed',
       icon: Icons.verified_rounded,
       accentColor: AppColors.positiveFor(brightness),
-      onTap: onOpenActivity,
+      onTap: onOpenRequests ?? onOpenActivity,
     );
 
     final featuredGroups = groups;
@@ -171,12 +189,14 @@ class HomeScreen extends StatelessWidget {
                 ),
                 IconButton.filledTonal(
                   tooltip: AppStrings.notifications,
-                  onPressed: () => _showPreviewNotice(
-                    context,
-                    '${PreviewData.pendingRequestsCount} pending payment requests.',
-                  ),
+                  onPressed: onOpenRequests ??
+                      () => _showPreviewNotice(
+                            context,
+                            '${openRequests.length} open payment requests.',
+                          ),
                   icon: Badge.count(
-                    count: PreviewData.pendingRequestsCount,
+                    count: openRequests.length,
+                    isLabelVisible: openRequests.isNotEmpty,
                     child: const Icon(Icons.notifications_none_rounded),
                   ),
                 ),

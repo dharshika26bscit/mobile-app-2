@@ -9,5 +9,6 @@ abstract final class AppRoutes {
   static const String groups = '/groups';
   static const String activity = '/activity';
   static const String addExpense = '/expenses/new';
+  static const String requests = '/requests';
   static const String profile = '/profile';
 }

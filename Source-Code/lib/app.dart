@@ -6,9 +6,11 @@ import 'core/theme/app_theme.dart';
 import 'core/utils/responsive.dart';
 import 'data/datasources/local_storage_service.dart';
 import 'data/repositories/local_expense_repository.dart';
+import 'data/repositories/local_expense_request_repository.dart';
 import 'data/repositories/local_group_repository.dart';
 import 'domain/entities/expense_entry.dart';
 import 'domain/entities/expense_group.dart';
+import 'domain/entities/expense_request.dart';
 import 'presentation/screens/activity/activity_screen.dart';
 import 'presentation/screens/auth/login_screen.dart';
 import 'presentation/screens/auth/register_screen.dart';
@@ -17,6 +19,7 @@ import 'presentation/screens/groups/groups_screen.dart';
 import 'presentation/screens/home/home_screen.dart';
 import 'presentation/screens/onboarding/onboarding_screen.dart';
 import 'presentation/screens/profile/profile_screen.dart';
+import 'presentation/screens/requests/requests_screen.dart';
 import 'presentation/screens/splash/splash_screen.dart';
 import 'presentation/widgets/create_group_sheet.dart';
 
@@ -48,8 +51,11 @@ class _SplitraAppState extends State<SplitraApp> {
       LocalGroupRepository(widget.localStorage);
   late final LocalExpenseRepository _expenseRepository =
       LocalExpenseRepository(widget.localStorage);
+  late final LocalExpenseRequestRepository _requestRepository =
+      LocalExpenseRequestRepository(widget.localStorage);
   late List<ExpenseGroup> _groups = _groupRepository.loadGroups();
   late List<ExpenseEntry> _expenses = _expenseRepository.loadExpenses();
+  late List<ExpenseRequest> _requests = _requestRepository.loadRequests();
   late String? _userName =
       widget.localStorage?.readString(AppConstants.userNameKey);
   late String? _userEmail =
@@ -160,6 +166,44 @@ class _SplitraAppState extends State<SplitraApp> {
     await _expenseRepository.saveExpenses(_expenses);
   }
 
+  Future<void> _handleCreateRequests(List<ExpenseRequest> created) async {
+    setState(() {
+      _requests = [...created, ..._requests];
+    });
+    await _requestRepository.saveRequests(_requests);
+  }
+
+  Future<void> _handleUpdateRequestStatus(
+    String requestId,
+    ExpenseRequestStatus status,
+  ) async {
+    setState(() {
+      _requests = _requests
+          .map((r) => r.id == requestId ? r.copyWith(status: status) : r)
+          .toList();
+    });
+    await _requestRepository.saveRequests(_requests);
+  }
+
+  Future<void> _handleDeleteRequest(String requestId) async {
+    setState(() {
+      _requests = _requests.where((r) => r.id != requestId).toList();
+    });
+    await _requestRepository.saveRequests(_requests);
+  }
+
+  Future<void> _openRequests(BuildContext context) async {
+    await RequestsScreen.open(
+      context,
+      requests: _requests,
+      groups: _groups,
+      onCreateRequests: _handleCreateRequests,
+      onUpdateStatus: _handleUpdateRequestStatus,
+      onDeleteRequest: _handleDeleteRequest,
+      senderName: _userName,
+    );
+  }
+
   Future<void> _openQuickAdd(BuildContext context) async {
     final created = await ExpenseEntryScreen.open(
       context,
@@ -231,8 +275,10 @@ class _SplitraAppState extends State<SplitraApp> {
                       userName: _userName,
                       groups: _groups,
                       expenses: _expenses,
+                      requests: _requests,
                       onOpenGroups: () => _selectTab(1),
                       onOpenActivity: () => _selectTab(2),
+                      onOpenRequests: () => _openRequests(shellContext),
                       onQuickAddExpense: () => _openQuickAdd(shellContext),
                       onCreateGroup: () => _openCreateGroup(shellContext),
                       onUpdateGroup: _handleUpdateGroup,
