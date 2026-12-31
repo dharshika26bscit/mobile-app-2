@@ -33,16 +33,16 @@ void main() {
     await tester.pump(const Duration(milliseconds: 500));
 
     expect(find.byType(OnboardingScreen), findsOneWidget);
-    expect(find.text(AppStrings.onboardingTitle1), findsOneWidget);
+    expect(find.text('Manage shared expenses'), findsOneWidget);
 
-    // Navigate through onboarding slides and enter main shell.
+    // Navigate through all three onboarding slides and enter login.
     await tester.tap(find.text(AppStrings.onboardingNext));
     await tester.pumpAndSettle();
-    expect(find.text(AppStrings.onboardingTitle2), findsOneWidget);
+    expect(find.text('Track contributions'), findsOneWidget);
 
     await tester.tap(find.text(AppStrings.onboardingNext));
     await tester.pumpAndSettle();
-    expect(find.text(AppStrings.onboardingTitle3), findsOneWidget);
+    expect(find.text('Get instant updates'), findsOneWidget);
 
     await tester.tap(find.text(AppStrings.onboardingGetStarted));
     await tester.pumpAndSettle();

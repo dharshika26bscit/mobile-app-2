@@ -4,16 +4,20 @@ abstract final class AppStrings {
   static const String splashInitializing = 'Getting things ready...';
   static const String onboardingSkip = 'Skip';
   static const String onboardingNext = 'Next';
+  static const String onboardingBack = 'Back';
   static const String onboardingGetStarted = 'Get started';
-  static const String onboardingTitle1 = 'Split bills effortlessly';
+  static const String onboardingBadge1 = '01 · SHARED GROUPS';
+  static const String onboardingTitle1 = 'Manage shared expenses';
   static const String onboardingBody1 =
-      'Log shared meals, trips, and household bills in seconds with friends and roommates.';
-  static const String onboardingTitle2 = 'Stay crystal clear';
+      'Create groups for trips, roommates, or dinners and split every bill fairly in seconds.';
+  static const String onboardingBadge2 = '02 · CONTRIBUTIONS';
+  static const String onboardingTitle2 = 'Track contributions';
   static const String onboardingBody2 =
-      'See who owes whom at a glance with clean balances and smart expense categories.';
-  static const String onboardingTitle3 = 'Settle up in one tap';
+      'See who paid, compare every member’s share, and keep group balances crystal clear at a glance.';
+  static const String onboardingBadge3 = '03 · LIVE ALERTS';
+  static const String onboardingTitle3 = 'Get instant updates';
   static const String onboardingBody3 =
-      'Record settlements smoothly and keep every group connected and stress-free.';
+      'Stay in the loop with real-time updates whenever new expenses are added or balances are settled.';
 
   // Authentication
   static const String loginTitle = 'Welcome back';
