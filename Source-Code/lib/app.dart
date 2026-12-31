@@ -10,11 +10,14 @@ import 'data/repositories/local_expense_request_repository.dart';
 import 'data/repositories/local_group_repository.dart';
 import 'data/repositories/local_notification_repository.dart';
 import 'data/repositories/local_payment_repository.dart';
+import 'data/repositories/local_reminder_repository.dart';
 import 'domain/entities/app_notification.dart';
 import 'domain/entities/expense_entry.dart';
 import 'domain/entities/expense_group.dart';
 import 'domain/entities/expense_request.dart';
 import 'domain/entities/payment_record.dart';
+import 'domain/entities/payment_reminder.dart';
+import 'domain/usecases/sync_automatic_reminders.dart';
 import 'presentation/screens/activity/activity_screen.dart';
 import 'presentation/screens/analytics/analytics_screen.dart';
 import 'presentation/screens/auth/login_screen.dart';
@@ -26,6 +29,7 @@ import 'presentation/screens/notifications/notifications_screen.dart';
 import 'presentation/screens/onboarding/onboarding_screen.dart';
 import 'presentation/screens/payments/payments_screen.dart';
 import 'presentation/screens/profile/profile_screen.dart';
+import 'presentation/screens/reminders/reminders_screen.dart';
 import 'presentation/screens/requests/requests_screen.dart';
 import 'presentation/screens/splash/splash_screen.dart';
 import 'presentation/widgets/create_group_sheet.dart';
@@ -64,12 +68,20 @@ class _SplitraAppState extends State<SplitraApp> {
       LocalPaymentRepository(widget.localStorage);
   late final LocalNotificationRepository _notificationRepository =
       LocalNotificationRepository(widget.localStorage);
+  late final LocalReminderRepository _reminderRepository =
+      LocalReminderRepository(widget.localStorage);
+  final _syncRemindersUseCase = const SyncAutomaticReminders();
   late List<ExpenseGroup> _groups = _groupRepository.loadGroups();
   late List<ExpenseEntry> _expenses = _expenseRepository.loadExpenses();
   late List<ExpenseRequest> _requests = _requestRepository.loadRequests();
   late List<PaymentRecord> _payments = _paymentRepository.loadPayments();
   late List<AppNotification> _notifications =
       _notificationRepository.loadNotifications();
+  late List<PaymentReminder> _reminders = _syncRemindersUseCase(
+    existing: _reminderRepository.loadReminders(),
+    requests: _requests,
+    payments: _payments,
+  );
   late String? _userName =
       widget.localStorage?.readString(AppConstants.userNameKey);
   late String? _userEmail =
@@ -283,11 +295,53 @@ class _SplitraAppState extends State<SplitraApp> {
     await _expenseRepository.saveExpenses(_expenses);
   }
 
+  Future<List<PaymentReminder>> _syncReminders({bool notify = true}) async {
+    final synced = _syncRemindersUseCase(
+      existing: _reminders,
+      requests: _requests,
+      payments: _payments,
+    );
+    if (mounted && notify) {
+      setState(() => _reminders = synced);
+    } else {
+      _reminders = synced;
+    }
+    await _reminderRepository.saveReminders(_reminders);
+    return _reminders;
+  }
+
+  Future<void> _handleToggleReminder(String id, bool completed) async {
+    setState(() {
+      _reminders = _reminders
+          .map(
+            (item) => item.id == id
+                ? item.copyWith(
+                    isCompleted: completed,
+                    completedAt: completed ? DateTime.now() : null,
+                    clearCompletedAt: !completed,
+                  )
+                : item,
+          )
+          .toList();
+    });
+    await _reminderRepository.saveReminders(_reminders);
+  }
+
+  Future<void> _openReminders(BuildContext context) async {
+    await RemindersScreen.open(
+      context,
+      reminders: _reminders,
+      onToggleCompleted: _handleToggleReminder,
+      onSyncReminders: _syncReminders,
+    );
+  }
+
   Future<void> _handleCreateRequests(List<ExpenseRequest> created) async {
     setState(() {
       _requests = [...created, ..._requests];
     });
     await _requestRepository.saveRequests(_requests);
+    await _syncReminders();
     if (created.isEmpty) return;
     final first = created.first;
     final msg = created.length == 1
@@ -316,6 +370,7 @@ class _SplitraAppState extends State<SplitraApp> {
       }).toList();
     });
     await _requestRepository.saveRequests(_requests);
+    await _syncReminders();
     if (target == null) return;
     final (type, title, body) = switch (status) {
       ExpenseRequestStatus.accepted => (
@@ -352,6 +407,7 @@ class _SplitraAppState extends State<SplitraApp> {
       _requests = _requests.where((r) => r.id != requestId).toList();
     });
     await _requestRepository.saveRequests(_requests);
+    await _syncReminders();
   }
 
   Future<void> _handleUpdatePayment(PaymentRecord updated) async {
@@ -361,6 +417,7 @@ class _SplitraAppState extends State<SplitraApp> {
           .toList();
     });
     await _paymentRepository.savePayments(_payments);
+    await _syncReminders();
     await _pushNotification(
       type: updated.isPaid
           ? NotificationType.approval
@@ -461,6 +518,8 @@ class _SplitraAppState extends State<SplitraApp> {
 
                   final unreadNotifications =
                       _notifications.where((n) => !n.isRead).length;
+                  final activeReminders =
+                      _reminders.where((r) => !r.isCompleted).length;
 
                   final screens = <Widget>[
                     HomeScreen(
@@ -469,11 +528,13 @@ class _SplitraAppState extends State<SplitraApp> {
                       expenses: _expenses,
                       requests: _requests,
                       unreadNotificationsCount: unreadNotifications,
+                      activeRemindersCount: activeReminders,
                       onOpenGroups: () => _selectTab(1),
                       onOpenActivity: () => _selectTab(2),
                       onOpenRequests: () => _openRequests(shellContext),
                       onOpenPayments: () => _openPayments(shellContext),
                       onOpenAnalytics: () => _openAnalytics(shellContext),
+                      onOpenReminders: () => _openReminders(shellContext),
                       onOpenNotifications: () =>
                           _openNotifications(shellContext),
                       onUpdateRequestStatus: _handleUpdateRequestStatus,
@@ -499,6 +560,8 @@ class _SplitraAppState extends State<SplitraApp> {
                       onThemeModeChanged: _setThemeMode,
                       userName: _userName,
                       userEmail: _userEmail,
+                      activeRemindersCount: activeReminders,
+                      onOpenReminders: () => _openReminders(shellContext),
                       onSignOut: _handleSignOut,
                     ),
                   ];

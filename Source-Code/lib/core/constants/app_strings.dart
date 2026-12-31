@@ -202,6 +202,18 @@ abstract final class AppStrings {
   static const String noPaymentsMessage =
       'Try adjusting the status or group filter to view member balances.';
 
+  // Automatic reminders
+  static const String remindersTitle = 'Reminders';
+  static const String remindersActiveSection = 'Active reminders';
+  static const String remindersCompletedSection = 'Completed reminders';
+  static const String markCompletedCta = 'Complete';
+  static const String reopenReminderCta = 'Reopen';
+  static const String refreshRemindersTooltip = 'Sync automatic reminders';
+  static const String reminderCompletedMessage = 'Reminder marked completed';
+  static const String noRemindersTitle = 'No reminders scheduled';
+  static const String noRemindersMessage =
+      'Automatic reminders appear here for pending expense requests and unpaid balances.';
+
   // Analytics dashboard
   static const String analyticsTitle = 'Analytics';
   static const String analyticsSubtitle = 'Insights & spending trends';

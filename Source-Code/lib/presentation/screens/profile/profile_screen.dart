@@ -18,6 +18,8 @@ class ProfileScreen extends StatefulWidget {
     required this.onThemeModeChanged,
     this.userName,
     this.userEmail,
+    this.activeRemindersCount = 0,
+    this.onOpenReminders,
     this.onSignOut,
   });
 
@@ -25,6 +27,8 @@ class ProfileScreen extends StatefulWidget {
   final ValueChanged<ThemeMode> onThemeModeChanged;
   final String? userName;
   final String? userEmail;
+  final int activeRemindersCount;
+  final VoidCallback? onOpenReminders;
   final VoidCallback? onSignOut;
 
   @override
@@ -207,6 +211,25 @@ class _ProfileScreenState extends State<ProfileScreen> {
                     onChanged: (value) =>
                         setState(() => _remindersEnabled = value),
                   ),
+                  if (widget.onOpenReminders != null) ...[
+                    const Divider(height: 1, indent: 70),
+                    ListTile(
+                      leading: const CategoryIconBadge(
+                        icon: Icons.alarm_rounded,
+                        color: AppColors.primarySeed,
+                        size: 38,
+                        iconSize: 20,
+                      ),
+                      title: const Text(AppStrings.remindersTitle),
+                      subtitle: Text(
+                        widget.activeRemindersCount > 0
+                            ? '${widget.activeRemindersCount} active reminders'
+                            : 'View reminder history',
+                      ),
+                      trailing: const Icon(Icons.chevron_right_rounded),
+                      onTap: widget.onOpenReminders,
+                    ),
+                  ],
                   const Divider(height: 1, indent: 70),
                   ListTile(
                     leading: const CategoryIconBadge(

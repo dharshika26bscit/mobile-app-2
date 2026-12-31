@@ -36,9 +36,11 @@ class HomeScreen extends StatelessWidget {
     required this.expenses,
     this.requests = const [],
     this.unreadNotificationsCount = 0,
+    this.activeRemindersCount = 0,
     this.onOpenRequests,
     this.onOpenPayments,
     this.onOpenAnalytics,
+    this.onOpenReminders,
     this.onOpenNotifications,
     this.onUpdateRequestStatus,
     this.onUpdateGroup,
@@ -53,9 +55,11 @@ class HomeScreen extends StatelessWidget {
   final List<ExpenseEntry> expenses;
   final List<ExpenseRequest> requests;
   final int unreadNotificationsCount;
+  final int activeRemindersCount;
   final VoidCallback? onOpenRequests;
   final VoidCallback? onOpenPayments;
   final VoidCallback? onOpenAnalytics;
+  final VoidCallback? onOpenReminders;
   final VoidCallback? onOpenNotifications;
   final Future<void> Function(
     String requestId,
@@ -297,6 +301,58 @@ class HomeScreen extends StatelessWidget {
                 );
               },
             ),
+            if (onOpenReminders != null) ...[
+              const SizedBox(height: AppSpacing.md),
+              AppCard(
+                onTap: onOpenReminders,
+                padding: const EdgeInsets.symmetric(
+                  horizontal: AppSpacing.lg,
+                  vertical: AppSpacing.md,
+                ),
+                child: Row(
+                  children: [
+                    Container(
+                      padding: const EdgeInsets.all(AppSpacing.sm),
+                      decoration: BoxDecoration(
+                        color: AppColors.accent.withValues(alpha: 0.14),
+                        borderRadius:
+                            BorderRadius.circular(AppSpacing.radiusSm),
+                      ),
+                      child: const Icon(
+                        Icons.alarm_rounded,
+                        size: 20,
+                        color: AppColors.accent,
+                      ),
+                    ),
+                    const SizedBox(width: AppSpacing.md),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            AppStrings.remindersTitle,
+                            style: theme.textTheme.titleSmall?.copyWith(
+                              fontWeight: FontWeight.w700,
+                            ),
+                          ),
+                          Text(
+                            activeRemindersCount > 0
+                                ? '$activeRemindersCount active for pending requests & unpaid balances'
+                                : 'All automatic reminders completed',
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: theme.textTheme.bodySmall?.copyWith(
+                              color: colors.onSurfaceVariant,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                    const Icon(Icons.chevron_right_rounded),
+                  ],
+                ),
+              ),
+            ],
             const SizedBox(height: AppSpacing.xxl),
             const SectionHeader(title: AppStrings.quickActions),
             const SizedBox(height: AppSpacing.sm),

@@ -12,6 +12,7 @@ abstract final class AppRoutes {
   static const String requests = '/requests';
   static const String payments = '/payments';
   static const String analytics = '/analytics';
+  static const String reminders = '/reminders';
   static const String notifications = '/notifications';
   static const String profile = '/profile';
 }
