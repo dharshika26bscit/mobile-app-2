@@ -14,6 +14,7 @@ import '../../widgets/activity_tile.dart';
 import '../../widgets/app_card.dart';
 import '../../widgets/balance_hero_card.dart';
 import '../../widgets/expense_details_sheet.dart';
+import '../../widgets/expense_request_card.dart';
 import '../../widgets/group_details_sheet.dart';
 import '../../widgets/group_preview_card.dart';
 import '../../widgets/quick_action_tile.dart';
@@ -35,6 +36,7 @@ class HomeScreen extends StatelessWidget {
     required this.expenses,
     this.requests = const [],
     this.onOpenRequests,
+    this.onUpdateRequestStatus,
     this.onUpdateGroup,
     this.userName,
   });
@@ -47,6 +49,10 @@ class HomeScreen extends StatelessWidget {
   final List<ExpenseEntry> expenses;
   final List<ExpenseRequest> requests;
   final VoidCallback? onOpenRequests;
+  final Future<void> Function(
+    String requestId,
+    ExpenseRequestStatus status,
+  )? onUpdateRequestStatus;
   final Future<void> Function(ExpenseGroup group)? onUpdateGroup;
   final String? userName;
 
@@ -97,19 +103,28 @@ class HomeScreen extends StatelessWidget {
       ),
     ];
 
-    final openRequests = requests
-        .where(
-          (r) =>
-              r.status == ExpenseRequestStatus.pending ||
-              r.status == ExpenseRequestStatus.accepted,
-        )
+    final pendingRequests = requests
+        .where((r) => r.status == ExpenseRequestStatus.pending)
         .toList();
     final pendingTotal =
-        openRequests.fold<double>(0, (sum, r) => sum + r.amount);
+        pendingRequests.fold<double>(0, (sum, r) => sum + r.amount);
+    final approvedCount = requests
+        .where((r) => r.status == ExpenseRequestStatus.accepted)
+        .length;
+    final rejectedCount = requests
+        .where((r) => r.status == ExpenseRequestStatus.declined)
+        .length;
     final paidRequests = requests
         .where((r) => r.status == ExpenseRequestStatus.paid)
         .toList();
     final paidTotal = paidRequests.fold<double>(0, (sum, r) => sum + r.amount);
+    final completedTotal = requests
+        .where(
+          (r) =>
+              r.status == ExpenseRequestStatus.accepted ||
+              r.status == ExpenseRequestStatus.paid,
+        )
+        .fold<double>(0, (sum, r) => sum + r.amount);
 
     final totalExpensesAmount = expenses.fold<double>(
       0,
@@ -127,18 +142,21 @@ class HomeScreen extends StatelessWidget {
     );
     final pendingRequestsCard = SummaryStatCard(
       label: AppStrings.pendingRequests,
-      value: '${openRequests.length} pending',
-      subtitle: '${CurrencyFormatter.format(pendingTotal)} awaiting',
-      badgeText: 'Action due',
+      value: '${pendingRequests.length} pending',
+      subtitle: rejectedCount > 0
+          ? '${CurrencyFormatter.format(pendingTotal)} • $rejectedCount rejected'
+          : '${CurrencyFormatter.format(pendingTotal)} awaiting',
+      badgeText: 'Pending',
       icon: Icons.hourglass_top_rounded,
       accentColor: AppColors.accent,
       onTap: onOpenRequests ?? onOpenActivity,
     );
     final completedPaymentsCard = SummaryStatCard(
       label: AppStrings.completedPayments,
-      value: '${paidRequests.length} settled',
-      subtitle: '${CurrencyFormatter.format(paidTotal)} cleared',
-      badgeText: 'Completed',
+      value: '${approvedCount + paidRequests.length} approved',
+      subtitle:
+          '${CurrencyFormatter.format(completedTotal)} (${CurrencyFormatter.format(paidTotal)} paid)',
+      badgeText: 'Approved',
       icon: Icons.verified_rounded,
       accentColor: AppColors.positiveFor(brightness),
       onTap: onOpenRequests ?? onOpenActivity,
@@ -192,11 +210,11 @@ class HomeScreen extends StatelessWidget {
                   onPressed: onOpenRequests ??
                       () => _showPreviewNotice(
                             context,
-                            '${openRequests.length} open payment requests.',
+                            '${pendingRequests.length} pending payment requests.',
                           ),
                   icon: Badge.count(
-                    count: openRequests.length,
-                    isLabelVisible: openRequests.isNotEmpty,
+                    count: pendingRequests.length,
+                    isLabelVisible: pendingRequests.isNotEmpty,
                     child: const Icon(Icons.notifications_none_rounded),
                   ),
                 ),
@@ -261,6 +279,24 @@ class HomeScreen extends StatelessWidget {
               spacing: AppSpacing.sm,
               children: quickActions,
             ),
+            if (pendingRequests.isNotEmpty &&
+                onUpdateRequestStatus != null) ...[
+              const SizedBox(height: AppSpacing.xxl),
+              SectionHeader(
+                title: AppStrings.requestsTitle,
+                actionLabel: AppStrings.seeAll,
+                onAction: onOpenRequests,
+              ),
+              const SizedBox(height: AppSpacing.sm),
+              for (final req in pendingRequests.take(2)) ...[
+                ExpenseRequestCard(
+                  request: req,
+                  onStatusChanged: (next) =>
+                      onUpdateRequestStatus!(req.id, next),
+                ),
+                const SizedBox(height: AppSpacing.sm),
+              ],
+            ],
             const SizedBox(height: AppSpacing.xxl),
             SectionHeader(
               title: AppStrings.yourGroups,

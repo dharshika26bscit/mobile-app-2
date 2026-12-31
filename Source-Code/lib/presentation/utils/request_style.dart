@@ -5,19 +5,20 @@ import '../../domain/entities/expense_request.dart';
 import 'expense_style.dart';
 
 /// Maps request lifecycle statuses and due dates to consistent UI styling.
+/// Uses clear Pending, Approved, Paid, and Rejected status labels.
 abstract final class RequestStyle {
   static String statusLabel(ExpenseRequestStatus status) => switch (status) {
         ExpenseRequestStatus.pending => 'Pending',
-        ExpenseRequestStatus.accepted => 'Accepted',
+        ExpenseRequestStatus.accepted => 'Approved',
         ExpenseRequestStatus.paid => 'Paid',
-        ExpenseRequestStatus.declined => 'Declined',
+        ExpenseRequestStatus.declined => 'Rejected',
       };
 
   static IconData statusIcon(ExpenseRequestStatus status) => switch (status) {
         ExpenseRequestStatus.pending => Icons.hourglass_top_rounded,
-        ExpenseRequestStatus.accepted => Icons.thumb_up_alt_outlined,
+        ExpenseRequestStatus.accepted => Icons.verified_rounded,
         ExpenseRequestStatus.paid => Icons.check_circle_rounded,
-        ExpenseRequestStatus.declined => Icons.cancel_outlined,
+        ExpenseRequestStatus.declined => Icons.cancel_rounded,
       };
 
   static Color statusColor(
@@ -26,8 +27,8 @@ abstract final class RequestStyle {
   ) =>
       switch (status) {
         ExpenseRequestStatus.pending => AppColors.accent,
-        ExpenseRequestStatus.accepted => AppColors.travel,
-        ExpenseRequestStatus.paid => AppColors.positiveFor(brightness),
+        ExpenseRequestStatus.accepted => AppColors.positiveFor(brightness),
+        ExpenseRequestStatus.paid => AppColors.settled,
         ExpenseRequestStatus.declined => AppColors.negativeFor(brightness),
       };
 

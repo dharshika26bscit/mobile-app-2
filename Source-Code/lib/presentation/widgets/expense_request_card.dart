@@ -180,7 +180,7 @@ class ExpenseRequestCard extends StatelessWidget {
                 itemBuilder: (_) => [
                   const PopupMenuItem(
                     value: 'accepted',
-                    child: Text('Mark Accepted'),
+                    child: Text('Approve request'),
                   ),
                   const PopupMenuItem(
                     value: 'paid',
@@ -192,7 +192,7 @@ class ExpenseRequestCard extends StatelessWidget {
                   ),
                   const PopupMenuItem(
                     value: 'declined',
-                    child: Text('Mark Declined'),
+                    child: Text('Reject request'),
                   ),
                   if (onDelete != null) ...[
                     const PopupMenuDivider(),
@@ -216,38 +216,46 @@ class ExpenseRequestCard extends StatelessWidget {
               runSpacing: AppSpacing.xs,
               children: [
                 if (request.status == ExpenseRequestStatus.pending)
-                  OutlinedButton.icon(
+                  FilledButton.tonalIcon(
                     onPressed: () =>
                         onStatusChanged(ExpenseRequestStatus.accepted),
-                    icon: const Icon(Icons.thumb_up_alt_outlined, size: 15),
+                    icon: const Icon(Icons.check_rounded, size: 16),
                     label: const Text('Accept'),
-                    style: OutlinedButton.styleFrom(
+                    style: FilledButton.styleFrom(
                       minimumSize: const Size(0, 36),
                       padding: const EdgeInsets.symmetric(
                         horizontal: AppSpacing.md,
                       ),
                     ),
                   ),
-                FilledButton.tonalIcon(
-                  onPressed: () => onStatusChanged(ExpenseRequestStatus.paid),
-                  icon: const Icon(Icons.check_rounded, size: 16),
-                  label: const Text('Mark paid'),
-                  style: FilledButton.styleFrom(
-                    minimumSize: const Size(0, 36),
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: AppSpacing.md,
-                    ),
-                  ),
-                ),
                 if (request.status == ExpenseRequestStatus.pending)
-                  TextButton(
+                  OutlinedButton.icon(
                     onPressed: () =>
                         onStatusChanged(ExpenseRequestStatus.declined),
-                    style: TextButton.styleFrom(
+                    icon: const Icon(Icons.close_rounded, size: 16),
+                    label: const Text('Reject'),
+                    style: OutlinedButton.styleFrom(
                       minimumSize: const Size(0, 36),
                       foregroundColor: colors.error,
+                      side: BorderSide(
+                        color: colors.error.withValues(alpha: 0.45),
+                      ),
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: AppSpacing.md,
+                      ),
                     ),
-                    child: const Text('Decline'),
+                  ),
+                if (request.status == ExpenseRequestStatus.accepted)
+                  FilledButton.tonalIcon(
+                    onPressed: () => onStatusChanged(ExpenseRequestStatus.paid),
+                    icon: const Icon(Icons.check_rounded, size: 16),
+                    label: const Text('Mark paid'),
+                    style: FilledButton.styleFrom(
+                      minimumSize: const Size(0, 36),
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: AppSpacing.md,
+                      ),
+                    ),
                   ),
               ],
             ),

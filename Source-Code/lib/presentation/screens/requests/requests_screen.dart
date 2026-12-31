@@ -113,6 +113,15 @@ class _RequestsScreenState extends State<RequestsScreen> {
           .toList();
     });
     await widget.onUpdateStatus(requestId, nextStatus);
+    if (!mounted) return;
+    final label = RequestStyle.statusLabel(nextStatus);
+    ScaffoldMessenger.of(context)
+      ..hideCurrentSnackBar()
+      ..showSnackBar(
+        SnackBar(
+          content: Text('Request marked $label — dashboard updated'),
+        ),
+      );
   }
 
   Future<void> _deleteRequest(String requestId) async {
@@ -131,11 +140,18 @@ class _RequestsScreenState extends State<RequestsScreen> {
     final pending = _requests
         .where((r) => r.status == ExpenseRequestStatus.pending)
         .toList();
-    final paid = _requests
-        .where((r) => r.status == ExpenseRequestStatus.paid)
+    final approved = _requests
+        .where(
+          (r) =>
+              r.status == ExpenseRequestStatus.accepted ||
+              r.status == ExpenseRequestStatus.paid,
+        )
+        .toList();
+    final rejected = _requests
+        .where((r) => r.status == ExpenseRequestStatus.declined)
         .toList();
     final pendingTotal = pending.fold<double>(0, (sum, r) => sum + r.amount);
-    final paidTotal = paid.fold<double>(0, (sum, r) => sum + r.amount);
+    final approvedTotal = approved.fold<double>(0, (sum, r) => sum + r.amount);
 
     return Scaffold(
       appBar: AppBar(
@@ -171,20 +187,39 @@ class _RequestsScreenState extends State<RequestsScreen> {
                 Expanded(
                   child: SummaryStatCard(
                     label: 'Pending',
-                    value: CurrencyFormatter.format(pendingTotal, decimals: 0),
-                    subtitle: '${pending.length} awaiting',
+                    value: '${pending.length}',
+                    subtitle: CurrencyFormatter.format(pendingTotal, decimals: 0),
                     icon: Icons.hourglass_top_rounded,
                     accentColor: AppColors.accent,
+                    onTap: () => setState(
+                      () => _selectedStatus = ExpenseRequestStatus.pending,
+                    ),
                   ),
                 ),
-                const SizedBox(width: AppSpacing.md),
+                const SizedBox(width: AppSpacing.sm),
                 Expanded(
                   child: SummaryStatCard(
-                    label: 'Paid',
-                    value: CurrencyFormatter.format(paidTotal, decimals: 0),
-                    subtitle: '${paid.length} completed',
+                    label: 'Approved',
+                    value: '${approved.length}',
+                    subtitle: CurrencyFormatter.format(approvedTotal, decimals: 0),
                     icon: Icons.verified_rounded,
                     accentColor: AppColors.positiveFor(brightness),
+                    onTap: () => setState(
+                      () => _selectedStatus = ExpenseRequestStatus.accepted,
+                    ),
+                  ),
+                ),
+                const SizedBox(width: AppSpacing.sm),
+                Expanded(
+                  child: SummaryStatCard(
+                    label: 'Rejected',
+                    value: '${rejected.length}',
+                    subtitle: 'Declined',
+                    icon: Icons.cancel_rounded,
+                    accentColor: AppColors.negativeFor(brightness),
+                    onTap: () => setState(
+                      () => _selectedStatus = ExpenseRequestStatus.declined,
+                    ),
                   ),
                 ),
               ],

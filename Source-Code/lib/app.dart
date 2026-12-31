@@ -279,6 +279,7 @@ class _SplitraAppState extends State<SplitraApp> {
                       onOpenGroups: () => _selectTab(1),
                       onOpenActivity: () => _selectTab(2),
                       onOpenRequests: () => _openRequests(shellContext),
+                      onUpdateRequestStatus: _handleUpdateRequestStatus,
                       onQuickAddExpense: () => _openQuickAdd(shellContext),
                       onCreateGroup: () => _openCreateGroup(shellContext),
                       onUpdateGroup: _handleUpdateGroup,
