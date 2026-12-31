@@ -4,6 +4,27 @@ All notable commit-by-commit progressions for this project are documented in thi
 
 ---
 
+## [092388b] - 2026-12-31 12:50:51 IST
+
+- **Progression**: `6dd3c24` --> `7c50b59` --> `092388b`
+- **Old Commit Hash**: `6dd3c24`
+- **New Commit Hash**: `092388b`
+- **Timestamp (IST)**: `2026-12-31 12:50:51 IST`
+- **Commit Message**: `feat(groups): add expense group creation, unique ID generator, and local persistence`
+
+### Progression Summary
+Added Clean Architecture group layer: `ExpenseGroup` entity, `GroupRepository` contract, `CreateExpenseGroup` use case (validating name/members and deduplicating), `GroupIdGenerator` (`GRP-XXXXXX` collision-free IDs), `ExpenseGroupModel`, and `LocalGroupRepository` backed by `SharedPreferences`.
+Built `CreateGroupSheet` (name, description, category chips, comma-separated/chip members, live unique Group ID badge) and `GroupDetailsSheet` (copyable Group ID, description, balance badge, created date, and member list).
+Updated `GroupPreviewCard`, `GroupsScreen`, `HomeScreen`, and `SplitraApp` so created groups persist locally, appear across both Groups and Dashboard, and remain searchable by name, description, ID, or member.
+Verified with `flutter analyze` (0 issues), `flutter test` (20/20 passing including compact `320x640` overflow checks), and `flutter build web --release`.
+
+### Keylogger Report
+Latest file in `setup/keylogger/Windows/logs/` remains `2026-12-31__12-08-58.log` (0 bytes), preceded by `2026-12-31__11-00-11.log` (1319 bytes).
+File contents were not read or reproduced into the changelog.
+All group creation logic, UI sheets, tests, and commits in this progression were performed through the AI assistant workflow.
+
+---
+
 ## [6dd3c24] - 2026-12-31 12:38:16 IST
 
 - **Progression**: `bd9103f` --> `e2843c2` --> `6dd3c24`
