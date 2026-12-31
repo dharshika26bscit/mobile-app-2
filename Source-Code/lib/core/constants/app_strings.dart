@@ -297,4 +297,5 @@ abstract final class AppStrings {
   static const String aboutSplitra = 'About Splitra';
   static const String appVersionLabel = 'App version';
   static const String architectureLabel = 'Clean Architecture';
+  static const String cloudSyncLabel = 'Firebase & Firestore';
 }

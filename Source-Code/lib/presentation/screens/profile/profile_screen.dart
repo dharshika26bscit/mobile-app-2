@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../../../core/config/firebase_bootstrap.dart';
 import '../../../core/constants/app_constants.dart';
 import '../../../core/constants/app_spacing.dart';
 import '../../../core/constants/app_strings.dart';
@@ -32,6 +33,7 @@ class ProfileScreen extends StatefulWidget {
     this.activeRemindersCount = 0,
     this.onOpenReminders,
     this.onSignOut,
+    this.cloudStatusLabel,
   });
 
   final ThemeMode themeMode;
@@ -45,6 +47,7 @@ class ProfileScreen extends StatefulWidget {
   final int activeRemindersCount;
   final VoidCallback? onOpenReminders;
   final VoidCallback? onSignOut;
+  final String? cloudStatusLabel;
 
   @override
   State<ProfileScreen> createState() => _ProfileScreenState();
@@ -533,6 +536,28 @@ class _ProfileScreenState extends State<ProfileScreen> {
                     trailing: Icon(
                       Icons.check_circle_rounded,
                       color: AppColors.positiveFor(theme.brightness),
+                    ),
+                  ),
+                  const Divider(height: 1, indent: 70),
+                  ListTile(
+                    leading: const CategoryIconBadge(
+                      icon: Icons.cloud_outlined,
+                      color: AppColors.secondary,
+                      size: 38,
+                      iconSize: 20,
+                    ),
+                    title: const Text(AppStrings.cloudSyncLabel),
+                    subtitle: Text(
+                      widget.cloudStatusLabel ??
+                          FirebaseBootstrap.status.shortLabel,
+                    ),
+                    trailing: Icon(
+                      FirebaseBootstrap.status.isReadyForCloud
+                          ? Icons.cloud_done_rounded
+                          : Icons.cloud_queue_rounded,
+                      color: FirebaseBootstrap.status.isReadyForCloud
+                          ? AppColors.positiveFor(theme.brightness)
+                          : colors.onSurfaceVariant,
                     ),
                   ),
                 ],

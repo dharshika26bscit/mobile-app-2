@@ -1,6 +1,7 @@
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
+import 'core/config/firebase_bootstrap.dart';
 import 'core/constants/app_constants.dart';
 import 'core/constants/app_strings.dart';
 import 'core/theme/app_theme.dart';
@@ -14,6 +15,7 @@ import 'data/repositories/local_payment_repository.dart';
 import 'data/repositories/local_profile_repository.dart';
 import 'data/repositories/local_reminder_repository.dart';
 import 'data/repositories/local_theme_repository.dart';
+import 'di/service_locator.dart';
 import 'domain/entities/app_notification.dart';
 import 'domain/entities/expense_entry.dart';
 import 'domain/entities/expense_group.dart';
@@ -144,6 +146,7 @@ class _SplitraAppState extends State<SplitraApp> {
 
   void _handleSignOut() {
     widget.localStorage?.writeBool(AppConstants.isSignedInKey, false);
+    ServiceLocator.instance.authRepository.signOut();
     if (!mounted) return;
     setState(() => _stage = _AppStage.login);
   }
@@ -605,6 +608,7 @@ class _SplitraAppState extends State<SplitraApp> {
                       activeRemindersCount: activeReminders,
                       onOpenReminders: () => _openReminders(shellContext),
                       onSignOut: _handleSignOut,
+                      cloudStatusLabel: FirebaseBootstrap.status.shortLabel,
                     ),
                   ];
 
