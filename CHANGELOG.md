@@ -4,6 +4,27 @@ All notable commit-by-commit progressions for this project are documented in thi
 
 ---
 
+## [bd9103f] - 2026-12-31 12:29:33 IST
+
+- **Progression**: `c428397` --> `f3269c7` --> `bd9103f`
+- **Old Commit Hash**: `c428397`
+- **New Commit Hash**: `bd9103f`
+- **Timestamp (IST)**: `2026-12-31 12:29:33 IST`
+- **Commit Message**: `feat(onboarding): add custom feature illustrations for three onboarding screens`
+
+### Progression Summary
+Added custom layered illustrations in `onboarding_illustrations.dart`: `SharedExpensesIllustration` (bill card + member avatars), `TrackContributionsIllustration` (donut chart ring + contribution pills), and `InstantUpdatesIllustration` (live notification stack + alert badge).
+Upgraded `OnboardingScreen` to showcase Splitra's three requested features (`Manage shared expenses`, `Track contributions`, `Get instant updates`) with feature step badges, `Back`/`Next` buttons, `Skip` option, animated indicators, and `Get started` button.
+Updated `splash_onboarding_test.dart` to verify all three onboarding titles and responsive overflow safety on `320x640` and `390x844` screens.
+Verified with `flutter analyze` (0 issues), `flutter test` (15/15 passing), and `flutter build web --release`.
+
+### Keylogger Report
+Latest file in `setup/keylogger/Windows/logs/` remains `2026-12-31__12-08-58.log` (0 bytes), preceded by `2026-12-31__11-00-11.log` (1319 bytes).
+File contents were not read or reproduced into the changelog.
+All onboarding illustrations, screen updates, testing, and commits in this progression were performed through the AI assistant workflow.
+
+---
+
 ## [c428397] - 2026-12-31 12:23:39 IST
 
 - **Progression**: `489d966` --> `2e83a6d` --> `c428397`
