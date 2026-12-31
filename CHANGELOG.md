@@ -4,6 +4,27 @@ All notable commit-by-commit progressions for this project are documented in thi
 
 ---
 
+## [ac1b371] - 2026-12-31 14:50:45 IST
+
+- **Progression**: `0734f11` --> `8b57050` --> `ac1b371`
+- **Old Commit Hash**: `0734f11`
+- **New Commit Hash**: `ac1b371`
+- **Timestamp (IST)**: `2026-12-31 14:50:45 IST`
+- **Commit Message**: `feat(history): add unified transaction history with search and filters`
+
+### Progression Summary
+Added `TransactionItem` domain entity (`TransactionKind`: `expense`, `payment`; `TransactionStatus`: `settled`, `paid`, `pending`) and `BuildTransactionHistory` use case merging saved expenses and payment records chronologically with multi-field search and filter logic.
+Built `TransactionTile` showing icon badge, group, subtitle, category pill, status badge, relative date, and amount.
+Upgraded `ActivityScreen` into a full unified Transaction History view with live KPI cards, search bar, type/status chips (`All`, `Expenses`, `Payments`, `Settled`, `Pending`), horizontal category chips, and interactive tap actions opening `ExpenseDetailsSheet` or `PaymentConfirmationSheet`.
+Verified with `flutter analyze` (0 issues), `flutter test` (53/53 passing including compact `320x640` safety), and `flutter build web --release`.
+
+### Keylogger Report
+Latest file in `setup/keylogger/Windows/logs/` remains `2026-12-31__14-23-40.log` (0 bytes), preceded by `2026-12-31__13-03-19.log` (2357 bytes).
+File contents were not read or reproduced into the changelog.
+All transaction history features, search/filter UI, tests, and commits in this progression were performed through the AI assistant workflow.
+
+---
+
 ## [0734f11] - 2026-12-31 14:46:53 IST
 
 - **Progression**: `9792224` --> `53960eb` --> `0734f11`
