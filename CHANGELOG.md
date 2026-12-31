@@ -4,6 +4,27 @@ All notable commit-by-commit progressions for this project are documented in thi
 
 ---
 
+## [9792224] - 2026-12-31 14:40:17 IST
+
+- **Progression**: `8998d38` --> `665c94f` --> `9792224`
+- **Old Commit Hash**: `8998d38`
+- **New Commit Hash**: `9792224`
+- **Timestamp (IST)**: `2026-12-31 14:40:17 IST`
+- **Commit Message**: `feat(payments): add payment tracking system with confirmation-gated status updates`
+
+### Progression Summary
+Added Clean Architecture payment tracking layer: `PaymentRecord` entity (`PaymentStatus`: `unpaid`, `paid`), `PaymentRepository` contract, `BuildPaymentSummary` use case (calculating paid/unpaid member lists, total contributions, remaining balances, and completion ratio), `PaymentRecordModel`, and `LocalPaymentRepository` backed by `SharedPreferences`.
+Built `PaymentConfirmationSheet` (confirming method/note before marking Paid or reverting to Not paid), `PaymentMemberTile` (Paid/Not paid pill, progress bar, remaining balance), and `PaymentsScreen` (progress hero card, Paid/Not paid KPI cards, group & status filters, clear `Not paid yet` and `Paid members` sections).
+Wired `Settle up` actions on `HomeScreen` to open `PaymentsScreen` and persisted all confirmed updates in `SplitraApp`.
+Verified with `flutter analyze` (0 issues), `flutter test` (46/46 passing including confirmation cancel/confirm flow and compact `320x640` safety), and `flutter build web --release`.
+
+### Keylogger Report
+Latest file in `setup/keylogger/Windows/logs/` remains `2026-12-31__14-23-40.log` (0 bytes), preceded by `2026-12-31__13-03-19.log` (2357 bytes).
+File contents were not read or reproduced into the changelog.
+All payment tracking logic, confirmation UI, tests, and commits in this progression were performed through the AI assistant workflow.
+
+---
+
 ## [8998d38] - 2026-12-31 14:36:38 IST
 
 - **Progression**: `a5ba968` --> `10a6e71` --> `8998d38`
