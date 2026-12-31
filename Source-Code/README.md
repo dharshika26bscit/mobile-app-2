@@ -1,20 +1,18 @@
-# Source-Code/
+# Splitra
 
-The Flutter application lives here. All `flutter` commands run from this folder.
+A Flutter mobile application for effortless group expense tracking and bill splitting, structured with Clean Architecture.
 
-```powershell
-cd Source-Code
+## Architecture
+
+- `lib/core/` — constants, errors, routing, Material 3 theme, and utility formatters
+- `lib/data/` — data sources, models, and repository implementations
+- `lib/domain/` — entities, repository contracts, and use cases
+- `lib/presentation/` — screens and reusable UI components
+- `lib/di/` — lightweight dependency locator
+
+## Run
+
+```bash
 flutter pub get
-flutter run -d chrome --web-port=8080
-flutter run            # Android device / emulator
-flutter build apk --release
+flutter run
 ```
-
-## Starting a new project here
-
-If this folder is empty, scaffold the app in place:
-
-```powershell
-flutter create . --project-name <your_app> --org com.example --platforms=android,web
-```
-

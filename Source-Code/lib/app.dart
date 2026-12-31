@@ -1,47 +1,104 @@
 import 'package:material_ui/material_ui.dart';
 
-import 'screens/calculator_screen.dart';
-import 'screens/dashboard_screen.dart';
-import 'screens/guide_screen.dart';
-import 'screens/history_screen.dart';
-import 'theme/app_theme.dart';
+import 'core/constants/app_constants.dart';
+import 'core/constants/app_strings.dart';
+import 'core/theme/app_theme.dart';
+import 'data/datasources/local_storage_service.dart';
+import 'presentation/screens/activity/activity_screen.dart';
+import 'presentation/screens/groups/groups_screen.dart';
+import 'presentation/screens/home/home_screen.dart';
+import 'presentation/screens/profile/profile_screen.dart';
 
-class RainWaterApp extends StatefulWidget {
-  const RainWaterApp({super.key});
+/// Root widget configuring Material 3 themes and primary navigation shell.
+class SplitraApp extends StatefulWidget {
+  const SplitraApp({super.key, this.localStorage});
+
+  final LocalStorageService? localStorage;
 
   @override
-  State<RainWaterApp> createState() => _RainWaterAppState();
+  State<SplitraApp> createState() => _SplitraAppState();
 }
 
-class _RainWaterAppState extends State<RainWaterApp> {
-  final ThemeMode _themeMode = ThemeMode.system;
+class _SplitraAppState extends State<SplitraApp> {
   int _selectedIndex = 0;
+  late ThemeMode _themeMode = _loadInitialThemeMode();
+
+  ThemeMode _loadInitialThemeMode() {
+    final stored = widget.localStorage?.readString(
+      AppConstants.themeModeStorageKey,
+    );
+    return switch (stored) {
+      'dark' => ThemeMode.dark,
+      'light' => ThemeMode.light,
+      _ => ThemeMode.system,
+    };
+  }
+
+  void _toggleDarkMode(bool enabled) {
+    final nextMode = enabled ? ThemeMode.dark : ThemeMode.light;
+    setState(() => _themeMode = nextMode);
+    widget.localStorage?.writeString(
+      AppConstants.themeModeStorageKey,
+      enabled ? 'dark' : 'light',
+    );
+  }
+
+  void _selectTab(int index) {
+    setState(() => _selectedIndex = index);
+  }
 
   @override
   Widget build(BuildContext context) {
-    final destinations = <Widget>[
-      DashboardScreen(onCalculate: () => setState(() => _selectedIndex = 1)),
-      const CalculatorScreen(),
-      const HistoryScreen(),
-      const GuideScreen(),
+    final isDarkMode = _themeMode == ThemeMode.dark;
+
+    final screens = <Widget>[
+      HomeScreen(
+        onOpenGroups: () => _selectTab(1),
+        onOpenActivity: () => _selectTab(2),
+      ),
+      const GroupsScreen(),
+      const ActivityScreen(),
+      ProfileScreen(
+        isDarkMode: isDarkMode,
+        onToggleDarkMode: _toggleDarkMode,
+      ),
     ];
 
     return MaterialApp(
-      title: 'RainWater Calculator',
+      title: AppConstants.appName,
       debugShowCheckedModeBanner: false,
       theme: AppTheme.light,
       darkTheme: AppTheme.dark,
       themeMode: _themeMode,
       home: Scaffold(
-        body: IndexedStack(index: _selectedIndex, children: destinations),
+        body: IndexedStack(
+          index: _selectedIndex,
+          children: screens,
+        ),
         bottomNavigationBar: NavigationBar(
           selectedIndex: _selectedIndex,
-          onDestinationSelected: (index) => setState(() => _selectedIndex = index),
+          onDestinationSelected: _selectTab,
           destinations: const [
-            NavigationDestination(icon: Icon(Icons.home_outlined), selectedIcon: Icon(Icons.home), label: 'Home'),
-            NavigationDestination(icon: Icon(Icons.calculate_outlined), selectedIcon: Icon(Icons.calculate), label: 'Calculate'),
-            NavigationDestination(icon: Icon(Icons.history_outlined), selectedIcon: Icon(Icons.history), label: 'History'),
-            NavigationDestination(icon: Icon(Icons.menu_book_outlined), selectedIcon: Icon(Icons.menu_book), label: 'Guide'),
+            NavigationDestination(
+              icon: Icon(Icons.home_outlined),
+              selectedIcon: Icon(Icons.home_rounded),
+              label: AppStrings.navHome,
+            ),
+            NavigationDestination(
+              icon: Icon(Icons.groups_outlined),
+              selectedIcon: Icon(Icons.groups_rounded),
+              label: AppStrings.navGroups,
+            ),
+            NavigationDestination(
+              icon: Icon(Icons.receipt_long_outlined),
+              selectedIcon: Icon(Icons.receipt_long_rounded),
+              label: AppStrings.navActivity,
+            ),
+            NavigationDestination(
+              icon: Icon(Icons.person_outline_rounded),
+              selectedIcon: Icon(Icons.person_rounded),
+              label: AppStrings.navProfile,
+            ),
           ],
         ),
       ),
