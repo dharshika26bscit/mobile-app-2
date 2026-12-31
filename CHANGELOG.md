@@ -4,6 +4,27 @@ All notable commit-by-commit progressions for this project are documented in thi
 
 ---
 
+## [29c943b] - 2026-12-31 13:06:26 IST
+
+- **Progression**: `84bd16a` --> `44ac93d` --> `29c943b`
+- **Old Commit Hash**: `84bd16a`
+- **New Commit Hash**: `29c943b`
+- **Timestamp (IST)**: `2026-12-31 13:06:26 IST`
+- **Commit Message**: `feat(expenses): add expense entry screen, local persistence, and live expense list`
+
+### Progression Summary
+Added Clean Architecture expense layer: `ExpenseEntry` entity (`ExpenseCategory`, `PaymentMode`), `ExpenseRepository` contract, `CreateExpenseEntry` use case (validation + unique `EXP-XXXXXX` ID generation), `ExpenseEntryModel`, and `LocalExpenseRepository` backed by `SharedPreferences`.
+Built the dedicated `ExpenseEntryScreen` supporting title, amount, category chips, interactive date picker, description, group selector, payer quick-chips, and payment mode (`UPI`, `Cash`, `Card`, `Bank transfer`).
+Built `ExpenseDetailsSheet` and updated `ActivityTile`, `ActivityScreen`, `HomeScreen`, and `SplitraApp` so saved expenses persist locally, update live totals, appear in the expense list, and support full inspection and deletion.
+Verified with `flutter analyze` (0 issues), `flutter test` (30/30 passing including compact `320x640` overflow checks), and `flutter build web --release`.
+
+### Keylogger Report
+Latest file in `setup/keylogger/Windows/logs/` is `2026-12-31__13-03-19.log` (0 bytes), preceded by `2026-12-31__12-08-58.log` (4660 bytes).
+File contents were not read or reproduced into the changelog.
+All expense entry features, persistence, tests, and commits in this progression were performed through the AI assistant workflow.
+
+---
+
 ## [84bd16a] - 2026-12-31 13:01:56 IST
 
 - **Progression**: `092388b` --> `0280ce9` --> `84bd16a`
