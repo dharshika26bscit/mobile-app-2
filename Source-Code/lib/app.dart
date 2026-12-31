@@ -955,7 +955,7 @@ class _SmoothFadeIndexedStack extends StatelessWidget {
               curve: Curves.easeOutCubic,
               child: TickerMode(
                 enabled: i == index,
-                child: children[i],
+                child: RepaintBoundary(child: children[i]),
               ),
             ),
           ),

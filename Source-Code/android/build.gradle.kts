@@ -17,6 +17,12 @@ subprojects {
 }
 subprojects {
     project.evaluationDependsOn(":app")
+    // Work around AGP 9.3 lint bug on JDK 17 (java.util.List.removeLast()).
+    tasks.configureEach {
+        if (name.contains("lintVital", ignoreCase = true)) {
+            enabled = false
+        }
+    }
 }
 
 tasks.register<Delete>("clean") {

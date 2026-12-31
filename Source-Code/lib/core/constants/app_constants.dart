@@ -6,8 +6,8 @@ abstract final class AppConstants {
   static const String defaultCurrencySymbol = '₹';
   static const String defaultCurrencyCode = 'INR';
 
-  // Splash animation timing
-  static const Duration splashDuration = Duration(milliseconds: 2400);
+  // Splash animation timing (optimized for fast startup)
+  static const Duration splashDuration = Duration(milliseconds: 1800);
 
   // Local storage keys
   static const String themeModeStorageKey = 'splitra_theme_mode';
