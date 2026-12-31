@@ -44,6 +44,21 @@ abstract final class Validators {
     return null;
   }
 
+  static String? validatePhone(String? value, {bool required = false}) {
+    final trimmed = value?.trim() ?? '';
+    if (trimmed.isEmpty) {
+      return required ? 'Please enter your phone number' : null;
+    }
+    final digitsOnly = trimmed.replaceAll(RegExp(r'[^\d]'), '');
+    if (digitsOnly.length < 7 || digitsOnly.length > 15) {
+      return 'Enter a valid phone number (7–15 digits)';
+    }
+    if (!RegExp(r'^\+?[\d\s\-()]+$').hasMatch(trimmed)) {
+      return 'Phone number contains invalid characters';
+    }
+    return null;
+  }
+
   /// Returns a password strength score from 0 (empty) to 3 (strong).
   static int passwordStrength(String value) {
     if (value.isEmpty) return 0;

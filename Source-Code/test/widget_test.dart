@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:splitra/app.dart';
 import 'package:splitra/presentation/screens/activity/activity_screen.dart';
 import 'package:splitra/presentation/screens/groups/groups_screen.dart';
+import 'package:splitra/presentation/screens/profile/profile_screen.dart';
 
 void main() {
   testWidgets('Splitra navigates tabs, filters lists, and opens quick add sheet',
@@ -97,6 +98,19 @@ void main() {
     await tester.tap(
       find.descendant(of: navBar, matching: find.text('Profile')),
     );
+    await tester.pumpAndSettle();
+    final profileList = find
+        .descendant(
+          of: find.byType(ProfileScreen),
+          matching: find.byType(Scrollable),
+        )
+        .first;
+    await tester.scrollUntilVisible(
+      find.text('Dark'),
+      250,
+      scrollable: profileList,
+    );
+    await tester.ensureVisible(find.text('Dark'));
     await tester.pumpAndSettle();
     await tester.tap(find.text('Dark'));
     await tester.pumpAndSettle();

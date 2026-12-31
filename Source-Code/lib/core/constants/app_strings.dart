@@ -245,6 +245,42 @@ abstract final class AppStrings {
   // Profile screen
   static const String profileTitle = 'Profile';
   static const String profileSubtitle = 'Smart Bill Splitter';
+  static const String personalDetailsTitle = 'Personal details';
+  static const String accountSecurityTitle = 'Account & security';
+  static const String phoneNumberLabel = 'Phone number';
+  static const String phoneNumberHint = 'e.g. +91 98765 43210';
+  static const String phoneNotSet = 'Add phone number';
+  static const String editProfile = 'Edit profile';
+  static const String editProfileSubtitle =
+      'Update your name, email, and phone number';
+  static const String saveChangesCta = 'Save changes';
+  static const String profileUpdatedMessage = 'Profile updated';
+  static const String profilePhotoTitle = 'Profile photo';
+  static const String profilePhotoSubtitle =
+      'Choose an avatar style or add a photo URL';
+  static const String avatarStyleLabel = 'Avatar style';
+  static const String photoUrlLabel = 'Photo URL (optional)';
+  static const String photoUrlHint = 'https://example.com/avatar.jpg';
+  static const String savePhotoCta = 'Save photo';
+  static const String removePhotoCta = 'Remove photo URL';
+  static const String photoUpdatedMessage = 'Profile photo updated';
+  static const String changePassword = 'Change password';
+  static const String changePasswordSubtitle =
+      'Update your local account password';
+  static const String currentPasswordLabel = 'Current password';
+  static const String currentPasswordHint = 'Enter your current password';
+  static const String newPasswordLabel = 'New password';
+  static const String newPasswordHint = 'At least 8 characters';
+  static const String confirmNewPasswordLabel = 'Confirm new password';
+  static const String confirmNewPasswordHint = 'Re-enter your new password';
+  static const String updatePasswordCta = 'Update password';
+  static const String passwordUpdatedMessage = 'Password updated successfully';
+  static const String logoutTitle = 'Log out';
+  static const String logoutSubtitle = 'Sign out and return to login screen';
+  static const String logoutConfirmTitle = 'Log out of Splitra?';
+  static const String logoutConfirmBody =
+      'Your saved groups, expenses, and profile preferences will stay safely on this device.';
+  static const String cancelCta = 'Cancel';
   static const String appearance = 'Appearance';
   static const String themeModeLabel = 'Theme mode';
   static const String themeSystem = 'Auto';

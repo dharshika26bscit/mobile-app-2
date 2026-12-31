@@ -10,6 +10,7 @@ import 'data/repositories/local_expense_request_repository.dart';
 import 'data/repositories/local_group_repository.dart';
 import 'data/repositories/local_notification_repository.dart';
 import 'data/repositories/local_payment_repository.dart';
+import 'data/repositories/local_profile_repository.dart';
 import 'data/repositories/local_reminder_repository.dart';
 import 'domain/entities/app_notification.dart';
 import 'domain/entities/expense_entry.dart';
@@ -17,6 +18,7 @@ import 'domain/entities/expense_group.dart';
 import 'domain/entities/expense_request.dart';
 import 'domain/entities/payment_record.dart';
 import 'domain/entities/payment_reminder.dart';
+import 'domain/entities/user_profile.dart';
 import 'domain/usecases/sync_automatic_reminders.dart';
 import 'presentation/screens/activity/activity_screen.dart';
 import 'presentation/screens/analytics/analytics_screen.dart';
@@ -71,6 +73,8 @@ class _SplitraAppState extends State<SplitraApp> {
       LocalNotificationRepository(widget.localStorage);
   late final LocalReminderRepository _reminderRepository =
       LocalReminderRepository(widget.localStorage);
+  late final LocalProfileRepository _profileRepository =
+      LocalProfileRepository(widget.localStorage);
   final _syncRemindersUseCase = const SyncAutomaticReminders();
   late List<ExpenseGroup> _groups = _groupRepository.loadGroups();
   late List<ExpenseEntry> _expenses = _expenseRepository.loadExpenses();
@@ -83,6 +87,7 @@ class _SplitraAppState extends State<SplitraApp> {
     requests: _requests,
     payments: _payments,
   );
+  late UserProfile _profile = _profileRepository.loadProfile();
   late String? _userName =
       widget.localStorage?.readString(AppConstants.userNameKey);
   late String? _userEmail =
@@ -122,16 +127,32 @@ class _SplitraAppState extends State<SplitraApp> {
 
   void _handleAuthenticated({required String name, required String email}) {
     widget.localStorage?.writeBool(AppConstants.isSignedInKey, true);
-    widget.localStorage?.writeString(AppConstants.userNameKey, name);
-    widget.localStorage?.writeString(AppConstants.userEmailKey, email);
+    final updatedProfile = _profile.copyWith(name: name, email: email);
+    _profileRepository.saveProfile(updatedProfile);
     if (!mounted) return;
     setState(() {
+      _profile = updatedProfile;
       _userName = name;
       _userEmail = email;
       _selectedIndex = 0;
       _stage = _AppStage.shell;
     });
   }
+
+  Future<void> _handleUpdateProfile(UserProfile updated) async {
+    setState(() {
+      _profile = updated;
+      _userName = updated.name;
+      _userEmail = updated.email;
+    });
+    await _profileRepository.saveProfile(updated);
+  }
+
+  bool _verifyCurrentPassword(String currentPassword) =>
+      _profileRepository.verifyPassword(currentPassword);
+
+  Future<void> _handleChangePassword(String newPassword) =>
+      _profileRepository.updatePassword(newPassword);
 
   void _handleSignOut() {
     widget.localStorage?.writeBool(AppConstants.isSignedInKey, false);
@@ -572,8 +593,12 @@ class _SplitraAppState extends State<SplitraApp> {
                     ProfileScreen(
                       themeMode: _themeMode,
                       onThemeModeChanged: _setThemeMode,
+                      profile: _profile,
                       userName: _userName,
                       userEmail: _userEmail,
+                      onUpdateProfile: _handleUpdateProfile,
+                      onVerifyCurrentPassword: _verifyCurrentPassword,
+                      onChangePassword: _handleChangePassword,
                       activeRemindersCount: activeReminders,
                       onOpenReminders: () => _openReminders(shellContext),
                       onSignOut: _handleSignOut,
