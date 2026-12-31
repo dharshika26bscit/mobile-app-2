@@ -4,6 +4,27 @@ All notable commit-by-commit progressions for this project are documented in thi
 
 ---
 
+## [84bd16a] - 2026-12-31 13:01:56 IST
+
+- **Progression**: `092388b` --> `0280ce9` --> `84bd16a`
+- **Old Commit Hash**: `092388b`
+- **New Commit Hash**: `84bd16a`
+- **Timestamp (IST)**: `2026-12-31 13:01:56 IST`
+- **Commit Message**: `feat(members): add member invites by name, email, or link with roles and statuses`
+
+### Progression Summary
+Added `GroupMember` domain entity (`MemberRole`, `ParticipationStatus`, `MemberInviteMethod`), `AddGroupMember` use case (manual name, validated email, or generated invitation link with duplicate checks), and `GroupMemberModel` JSON serialization with legacy migration support.
+Extended `ExpenseGroup` and `LocalGroupRepository` to persist full member profiles, roles, emails, invite links, and active/pending/declined participation statuses across sessions.
+Built `AddMemberSheet` (`Name` / `Email` / `Link` segmented modes, copyable invite link generator, role chips), `MemberProfileTile` (initials avatar, role/status badges, quick role/status/remove menu), and upgraded `GroupDetailsSheet` with live member management.
+Verified with `flutter analyze` (0 issues), `flutter test` (26/26 passing including compact `320x640` overflow checks), and `flutter build web --release`.
+
+### Keylogger Report
+Latest file in `setup/keylogger/Windows/logs/` remains `2026-12-31__12-08-58.log` (0 bytes), preceded by `2026-12-31__11-00-11.log` (1319 bytes).
+File contents were not read or reproduced into the changelog.
+All member management features, UI components, tests, and commits in this progression were performed through the AI assistant workflow.
+
+---
+
 ## [092388b] - 2026-12-31 12:50:51 IST
 
 - **Progression**: `6dd3c24` --> `7c50b59` --> `092388b`
