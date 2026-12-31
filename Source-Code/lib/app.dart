@@ -16,6 +16,7 @@ import 'domain/entities/expense_group.dart';
 import 'domain/entities/expense_request.dart';
 import 'domain/entities/payment_record.dart';
 import 'presentation/screens/activity/activity_screen.dart';
+import 'presentation/screens/analytics/analytics_screen.dart';
 import 'presentation/screens/auth/login_screen.dart';
 import 'presentation/screens/auth/register_screen.dart';
 import 'presentation/screens/expenses/expense_entry_screen.dart';
@@ -197,6 +198,15 @@ class _SplitraAppState extends State<SplitraApp> {
     });
     await _notificationRepository.saveNotifications(_notifications);
     return created;
+  }
+
+  Future<void> _openAnalytics(BuildContext context) async {
+    await AnalyticsScreen.open(
+      context,
+      expenses: _expenses,
+      payments: _payments,
+      groups: _groups,
+    );
   }
 
   Future<void> _openNotifications(BuildContext context) async {
@@ -463,6 +473,7 @@ class _SplitraAppState extends State<SplitraApp> {
                       onOpenActivity: () => _selectTab(2),
                       onOpenRequests: () => _openRequests(shellContext),
                       onOpenPayments: () => _openPayments(shellContext),
+                      onOpenAnalytics: () => _openAnalytics(shellContext),
                       onOpenNotifications: () =>
                           _openNotifications(shellContext),
                       onUpdateRequestStatus: _handleUpdateRequestStatus,

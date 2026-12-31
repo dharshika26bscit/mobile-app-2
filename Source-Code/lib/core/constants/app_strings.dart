@@ -202,6 +202,14 @@ abstract final class AppStrings {
   static const String noPaymentsMessage =
       'Try adjusting the status or group filter to view member balances.';
 
+  // Analytics dashboard
+  static const String analyticsTitle = 'Analytics';
+  static const String analyticsSubtitle = 'Insights & spending trends';
+  static const String monthlyExpensesTitle = 'Monthly expenses';
+  static const String categorySpendingTitle = 'Category-wise spending';
+  static const String groupContributionsTitle = 'Group contributions';
+  static const String paymentProgressTitle = 'Payment progress';
+
   // Notifications
   static const String notificationsTitle = 'Notifications';
   static const String markAllRead = 'Mark all read';

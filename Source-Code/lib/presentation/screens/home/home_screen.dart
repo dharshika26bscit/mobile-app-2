@@ -38,6 +38,7 @@ class HomeScreen extends StatelessWidget {
     this.unreadNotificationsCount = 0,
     this.onOpenRequests,
     this.onOpenPayments,
+    this.onOpenAnalytics,
     this.onOpenNotifications,
     this.onUpdateRequestStatus,
     this.onUpdateGroup,
@@ -54,6 +55,7 @@ class HomeScreen extends StatelessWidget {
   final int unreadNotificationsCount;
   final VoidCallback? onOpenRequests;
   final VoidCallback? onOpenPayments;
+  final VoidCallback? onOpenAnalytics;
   final VoidCallback? onOpenNotifications;
   final Future<void> Function(
     String requestId,
@@ -212,6 +214,14 @@ class HomeScreen extends StatelessWidget {
                     ],
                   ),
                 ),
+                if (onOpenAnalytics != null) ...[
+                  IconButton.filledTonal(
+                    tooltip: AppStrings.analyticsTitle,
+                    onPressed: onOpenAnalytics,
+                    icon: const Icon(Icons.insights_rounded),
+                  ),
+                  const SizedBox(width: AppSpacing.xs),
+                ],
                 IconButton.filledTonal(
                   tooltip: AppStrings.notificationsTitle,
                   onPressed: onOpenNotifications ??
