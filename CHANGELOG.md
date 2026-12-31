@@ -4,6 +4,27 @@ All notable commit-by-commit progressions for this project are documented in thi
 
 ---
 
+## [e6a97d5] - 2026-12-31 14:54:27 IST
+
+- **Progression**: `ac1b371` --> `4d542b0` --> `e6a97d5`
+- **Old Commit Hash**: `ac1b371`
+- **New Commit Hash**: `e6a97d5`
+- **Timestamp (IST)**: `2026-12-31 14:54:27 IST`
+- **Commit Message**: `feat(analytics): add analytics dashboard with monthly, category, group, and payment charts`
+
+### Progression Summary
+Added `BuildAnalyticsSummary` domain use case computing trailing 6-month expense buckets, category spending shares, group contribution totals, and payment collection progress from live data.
+Built four custom-painted chart widgets in `analytics_charts.dart` (`MonthlyExpenseBarChart`, `CategoryDonutChart`, `GroupContributionChart`, and `PaymentProgressGauge`) with zero extra dependencies.
+Built responsive `AnalyticsScreen` (single-column on phones, 2x2 grid on wide screens) and wired a one-tap insights button into `HomeScreen`'s header and `SplitraApp`.
+Verified with `flutter analyze` (0 issues), `flutter test` (56/56 passing across `320x640`, `390x844`, and `840x900` viewports), and `flutter build web --release`.
+
+### Keylogger Report
+Latest file in `setup/keylogger/Windows/logs/` remains `2026-12-31__14-23-40.log` (0 bytes), preceded by `2026-12-31__13-03-19.log` (2357 bytes).
+File contents were not read or reproduced into the changelog.
+All analytics charts, summary calculations, tests, and commits in this progression were performed through the AI assistant workflow.
+
+---
+
 ## [ac1b371] - 2026-12-31 14:50:45 IST
 
 - **Progression**: `0734f11` --> `8b57050` --> `ac1b371`
