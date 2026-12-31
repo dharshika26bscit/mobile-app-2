@@ -4,6 +4,27 @@ All notable commit-by-commit progressions for this project are documented in thi
 
 ---
 
+## [6dd3c24] - 2026-12-31 12:38:16 IST
+
+- **Progression**: `bd9103f` --> `e2843c2` --> `6dd3c24`
+- **Old Commit Hash**: `bd9103f`
+- **New Commit Hash**: `6dd3c24`
+- **Timestamp (IST)**: `2026-12-31 12:38:16 IST`
+- **Commit Message**: `feat(dashboard): add expense overview stat cards, pending requests, and completed payments`
+
+### Progression Summary
+Enhanced `SummaryStatCard` with optional badge chips, subtitles, and `FittedBox` overflow protection for crisp financial KPI presentation across screen sizes.
+Added pending requests (`3 pending`, `₹1,640.00`) and completed payments (`4 settled`, `₹3,120.00`) metrics to `PreviewData` and `AppStrings`.
+Upgraded `HomeScreen` with a responsive `Expense overview` section (`Total shared expenses`, `Pending requests`, `Completed payments`), custom `SplitraLogo` greeting header, notification count badge, quick actions, all group summaries, and recent activities.
+Verified with `flutter analyze` (0 issues), `flutter test` (15/15 passing), and `flutter build web --release`.
+
+### Keylogger Report
+Latest file in `setup/keylogger/Windows/logs/` remains `2026-12-31__12-08-58.log` (0 bytes), preceded by `2026-12-31__11-00-11.log` (1319 bytes).
+File contents were not read or reproduced into the changelog.
+All dashboard enhancements, tests, and commits in this progression were performed through the AI assistant workflow.
+
+---
+
 ## [bd9103f] - 2026-12-31 12:29:33 IST
 
 - **Progression**: `c428397` --> `f3269c7` --> `bd9103f`
