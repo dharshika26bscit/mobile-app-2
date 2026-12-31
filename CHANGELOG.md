@@ -4,6 +4,27 @@ All notable commit-by-commit progressions for this project are documented in thi
 
 ---
 
+## [8998d38] - 2026-12-31 14:36:38 IST
+
+- **Progression**: `a5ba968` --> `10a6e71` --> `8998d38`
+- **Old Commit Hash**: `a5ba968`
+- **New Commit Hash**: `8998d38`
+- **Timestamp (IST)**: `2026-12-31 14:36:38 IST`
+- **Commit Message**: `feat(requests): add accept/reject actions, approved/rejected labels, and live dashboard sync`
+
+### Progression Summary
+Updated `RequestStyle` status labels and icons to display **Pending**, **Approved**, **Paid**, and **Rejected** clearly while preserving backward-compatible local storage serialization.
+Added explicit **Accept** and **Reject** action buttons to `ExpenseRequestCard` (plus `Approve request` / `Reject request` menu options) and instant confirmation snackbars in `RequestsScreen` with live Pending/Approved/Rejected KPI cards.
+Embedded pending expense requests directly on `HomeScreen` with inline `Accept`/`Reject` actions so the dashboard's Pending count, Approved/Completed totals, and notification badge update automatically.
+Verified with `flutter analyze` (0 issues), `flutter test` (42/42 passing including end-to-end dashboard KPI auto-sync test), and `flutter build web --release`.
+
+### Keylogger Report
+Latest file in `setup/keylogger/Windows/logs/` remains `2026-12-31__14-23-40.log` (0 bytes), preceded by `2026-12-31__13-03-19.log` (2357 bytes).
+File contents were not read or reproduced into the changelog.
+All request approval, status label, dashboard sync, test, and commit steps in this progression were performed through the AI assistant workflow.
+
+---
+
 ## [a5ba968] - 2026-12-31 14:31:47 IST
 
 - **Progression**: `40a0d6e` --> `789f70c` --> `a5ba968`
