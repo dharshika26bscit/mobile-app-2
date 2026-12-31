@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -15,6 +17,7 @@ import 'data/repositories/local_payment_repository.dart';
 import 'data/repositories/local_profile_repository.dart';
 import 'data/repositories/local_reminder_repository.dart';
 import 'data/repositories/local_theme_repository.dart';
+import 'data/repositories/realtime_sync_service.dart';
 import 'di/service_locator.dart';
 import 'domain/entities/app_notification.dart';
 import 'domain/entities/expense_entry.dart';
@@ -22,7 +25,9 @@ import 'domain/entities/expense_group.dart';
 import 'domain/entities/expense_request.dart';
 import 'domain/entities/payment_record.dart';
 import 'domain/entities/payment_reminder.dart';
+import 'domain/entities/sync_event.dart';
 import 'domain/entities/user_profile.dart';
+import 'domain/repositories/realtime_sync_repository.dart';
 import 'domain/usecases/sync_automatic_reminders.dart';
 import 'presentation/screens/activity/activity_screen.dart';
 import 'presentation/screens/analytics/analytics_screen.dart';
@@ -40,6 +45,7 @@ import 'presentation/screens/requests/requests_screen.dart';
 import 'presentation/screens/search/global_search_screen.dart';
 import 'presentation/screens/splash/splash_screen.dart';
 import 'presentation/widgets/create_group_sheet.dart';
+import 'presentation/widgets/live_sync_banner.dart';
 
 enum _AppStage { splash, onboarding, login, register, shell }
 
@@ -49,11 +55,13 @@ class SplitraApp extends StatefulWidget {
   const SplitraApp({
     super.key,
     this.localStorage,
+    this.realtimeSync,
     this.skipIntro = false,
     this.splashDuration = AppConstants.splashDuration,
   });
 
   final LocalStorageService? localStorage;
+  final RealtimeSyncRepository? realtimeSync;
   final bool skipIntro;
   final Duration splashDuration;
 
@@ -81,7 +89,17 @@ class _SplitraAppState extends State<SplitraApp> {
       LocalReminderRepository(widget.localStorage);
   late final LocalProfileRepository _profileRepository =
       LocalProfileRepository(widget.localStorage);
+  late final RealtimeSyncRepository _realtimeSync =
+      widget.realtimeSync ?? ServiceLocator.instance.realtimeSyncRepository;
   final _syncRemindersUseCase = const SyncAutomaticReminders();
+  late SyncStatus _syncStatus = _realtimeSync.currentStatus;
+  late List<SyncEvent> _syncEvents = [..._realtimeSync.recentEvents];
+  StreamSubscription<SyncStatus>? _syncStatusSub;
+  StreamSubscription<SyncEvent>? _syncEventSub;
+  StreamSubscription<List<ExpenseGroup>>? _groupsSyncSub;
+  StreamSubscription<List<ExpenseEntry>>? _expensesSyncSub;
+  StreamSubscription<List<ExpenseRequest>>? _requestsSyncSub;
+  StreamSubscription<List<PaymentRecord>>? _paymentsSyncSub;
   late List<ExpenseGroup> _groups = _groupRepository.loadGroups();
   late List<ExpenseEntry> _expenses = _expenseRepository.loadExpenses();
   late List<ExpenseRequest> _requests = _requestRepository.loadRequests();
@@ -98,6 +116,119 @@ class _SplitraAppState extends State<SplitraApp> {
       widget.localStorage?.readString(AppConstants.userNameKey);
   late String? _userEmail =
       widget.localStorage?.readString(AppConstants.userEmailKey);
+
+  @override
+  void initState() {
+    super.initState();
+    _attachRealtimeSync();
+  }
+
+  void _attachRealtimeSync() {
+    final uid = ServiceLocator.instance.authRepository.currentUser?.uid ??
+        'local-user';
+    if (_realtimeSync is FirestoreRealtimeSyncService) {
+      _realtimeSync.startListeningForEvents(uid);
+    }
+
+    _syncStatusSub = _realtimeSync.statusStream.listen((status) {
+      if (!mounted) return;
+      setState(() => _syncStatus = status);
+    });
+
+    _syncEventSub = _realtimeSync.eventStream.listen((event) {
+      if (!mounted) return;
+      setState(() {
+        if (!_syncEvents.any((e) => e.id == event.id)) {
+          _syncEvents = [event, ..._syncEvents].take(30).toList();
+        }
+      });
+      if (event.isRemote) {
+        _pushNotification(
+          type: switch (event.action) {
+            SyncActionType.requestApproved => NotificationType.approval,
+            SyncActionType.requestRejected => NotificationType.rejection,
+            SyncActionType.requestCreated => NotificationType.request,
+            SyncActionType.paymentUpdated => NotificationType.paymentReminder,
+            _ => NotificationType.groupUpdate,
+          },
+          title: event.action.label,
+          message: event.summary,
+          groupName: event.groupName,
+        );
+      }
+    });
+
+    _groupsSyncSub = _realtimeSync.watchGroups(uid).listen((groups) {
+      if (!mounted) return;
+      setState(() => _groups = groups);
+      _groupRepository.saveGroups(groups);
+    });
+    _expensesSyncSub = _realtimeSync.watchExpenses(uid).listen((expenses) {
+      if (!mounted) return;
+      setState(() => _expenses = expenses);
+      _expenseRepository.saveExpenses(expenses);
+    });
+    _requestsSyncSub = _realtimeSync.watchRequests(uid).listen((requests) {
+      if (!mounted) return;
+      setState(() => _requests = requests);
+      _requestRepository.saveRequests(requests);
+      _syncReminders();
+    });
+    _paymentsSyncSub = _realtimeSync.watchPayments(uid).listen((payments) {
+      if (!mounted) return;
+      setState(() => _payments = payments);
+      _paymentRepository.savePayments(payments);
+      _syncReminders();
+    });
+  }
+
+  Future<void> _publishSyncEvent({
+    required SyncActionType action,
+    required String summary,
+    String? groupId,
+    String? groupName,
+  }) async {
+    final event = SyncEvent(
+      id: 'SYN-${DateTime.now().microsecondsSinceEpoch}',
+      action: action,
+      actorName: _userName?.trim().isNotEmpty == true
+          ? _userName!.trim()
+          : _profile.name,
+      summary: summary,
+      timestamp: DateTime.now(),
+      groupId: groupId,
+      groupName: groupName,
+      isRemote: false,
+    );
+    await _realtimeSync.publishEvent(
+      event,
+      ownerUid: ServiceLocator.instance.authRepository.currentUser?.uid,
+    );
+  }
+
+  Future<void> _openSyncDetails(BuildContext context) async {
+    await LiveSyncActivitySheet.show(
+      context,
+      status: _syncStatus,
+      events: _syncEvents,
+      groupsCount: _groups.length,
+      expensesCount: _expenses.length,
+      requestsCount: _requests.length,
+      paymentsCount: _payments.length,
+      lastSyncedAt: _realtimeSync.lastSyncedAt,
+    );
+  }
+
+  @override
+  void dispose() {
+    _syncStatusSub?.cancel();
+    _syncEventSub?.cancel();
+    _groupsSyncSub?.cancel();
+    _expensesSyncSub?.cancel();
+    _requestsSyncSub?.cancel();
+    _paymentsSyncSub?.cancel();
+    super.dispose();
+  }
 
   void _setThemeMode(ThemeMode mode) {
     setState(() => _themeMode = mode);
@@ -250,6 +381,12 @@ class _SplitraAppState extends State<SplitraApp> {
       _groups = [group, ..._groups];
     });
     await _groupRepository.saveGroups(_groups);
+    await _publishSyncEvent(
+      action: SyncActionType.groupCreated,
+      summary: 'Created "${group.name}" with ${group.memberCount} members.',
+      groupId: group.id,
+      groupName: group.name,
+    );
     await _pushNotification(
       type: NotificationType.groupUpdate,
       title: 'New group created',
@@ -266,6 +403,12 @@ class _SplitraAppState extends State<SplitraApp> {
           .toList();
     });
     await _groupRepository.saveGroups(_groups);
+    await _publishSyncEvent(
+      action: SyncActionType.groupUpdated,
+      summary: 'Updated "${updated.name}" (${updated.memberCount} members).',
+      groupId: updated.id,
+      groupName: updated.name,
+    );
     await _pushNotification(
       type: NotificationType.groupUpdate,
       title: 'Group updated',
@@ -299,6 +442,13 @@ class _SplitraAppState extends State<SplitraApp> {
       _expenses = [entry, ..._expenses];
     });
     await _expenseRepository.saveExpenses(_expenses);
+    await _publishSyncEvent(
+      action: SyncActionType.expenseCreated,
+      summary:
+          '${entry.payerName} added "${entry.title}" (₹${entry.amount.toStringAsFixed(2)}).',
+      groupId: entry.groupId,
+      groupName: entry.groupName,
+    );
   }
 
   Future<void> _handleDeleteExpense(ExpenseEntry entry) async {
@@ -306,6 +456,12 @@ class _SplitraAppState extends State<SplitraApp> {
       _expenses = _expenses.where((e) => e.id != entry.id).toList();
     });
     await _expenseRepository.saveExpenses(_expenses);
+    await _publishSyncEvent(
+      action: SyncActionType.expenseDeleted,
+      summary: 'Removed "${entry.title}" from ${entry.groupName}.',
+      groupId: entry.groupId,
+      groupName: entry.groupName,
+    );
   }
 
   Future<List<PaymentReminder>> _syncReminders({bool notify = true}) async {
@@ -366,6 +522,12 @@ class _SplitraAppState extends State<SplitraApp> {
       message: msg,
       groupName: first.groupName,
     );
+    await _publishSyncEvent(
+      action: SyncActionType.requestCreated,
+      summary: msg,
+      groupId: first.groupId,
+      groupName: first.groupName,
+    );
   }
 
   Future<void> _handleUpdateRequestStatus(
@@ -413,6 +575,16 @@ class _SplitraAppState extends State<SplitraApp> {
       message: body,
       groupName: target!.groupName,
     );
+    await _publishSyncEvent(
+      action: switch (status) {
+        ExpenseRequestStatus.accepted => SyncActionType.requestApproved,
+        ExpenseRequestStatus.declined => SyncActionType.requestRejected,
+        _ => SyncActionType.requestUpdated,
+      },
+      summary: body,
+      groupId: target!.groupId,
+      groupName: target!.groupName,
+    );
   }
 
   Future<void> _handleDeleteRequest(String requestId) async {
@@ -431,6 +603,14 @@ class _SplitraAppState extends State<SplitraApp> {
     });
     await _paymentRepository.savePayments(_payments);
     await _syncReminders();
+    await _publishSyncEvent(
+      action: SyncActionType.paymentUpdated,
+      summary: updated.isPaid
+          ? '${updated.memberName} confirmed ₹${updated.amountDue.toStringAsFixed(2)}.'
+          : '${updated.memberName} payment marked pending.',
+      groupId: updated.groupId,
+      groupName: updated.groupName,
+    );
     await _pushNotification(
       type: updated.isPaid
           ? NotificationType.approval
@@ -578,6 +758,9 @@ class _SplitraAppState extends State<SplitraApp> {
                           _openNotifications(shellContext),
                       themeMode: _themeMode,
                       onThemeModeChanged: _setThemeMode,
+                      syncStatus: _syncStatus,
+                      syncEventCount: _syncEvents.length,
+                      onOpenSyncDetails: () => _openSyncDetails(shellContext),
                       onUpdateRequestStatus: _handleUpdateRequestStatus,
                       onQuickAddExpense: () => _openQuickAdd(shellContext),
                       onCreateGroup: () => _openCreateGroup(shellContext),

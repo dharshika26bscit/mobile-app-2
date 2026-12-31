@@ -86,6 +86,16 @@ service cloud.firestore {
       allow delete: if isOwner(resource.data);
     }
 
+    // Real-time sync events: visible to group members for instant updates.
+    match /sync_events/{eventId} {
+      allow read: if isGroupMember(resource.data);
+      allow create: if isSignedIn()
+        && request.resource.data.ownerUid == request.auth.uid
+        && request.auth.uid in request.resource.data.memberUids
+        && request.resource.data.action is string;
+      allow update, delete: if false;
+    }
+
     // Deny all unmatched collections/documents by default.
     match /{document=**} {
       allow read, write: if false;

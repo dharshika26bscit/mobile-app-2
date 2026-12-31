@@ -8,6 +8,7 @@ abstract final class FirestoreCollections {
   static const String expenses = 'expenses';
   static const String expenseRequests = 'expense_requests';
   static const String payments = 'payments';
+  static const String syncEvents = 'sync_events';
 
   // Common metadata fields validated by security rules
   static const String ownerUidField = 'ownerUid';

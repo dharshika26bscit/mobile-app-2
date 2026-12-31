@@ -9,6 +9,7 @@ import '../../../core/utils/responsive.dart';
 import '../../../domain/entities/expense_entry.dart';
 import '../../../domain/entities/expense_group.dart';
 import '../../../domain/entities/expense_request.dart';
+import '../../../domain/entities/sync_event.dart';
 import '../../models/preview_data.dart';
 import '../../widgets/activity_tile.dart';
 import '../../widgets/app_card.dart';
@@ -17,6 +18,7 @@ import '../../widgets/expense_details_sheet.dart';
 import '../../widgets/expense_request_card.dart';
 import '../../widgets/group_details_sheet.dart';
 import '../../widgets/group_preview_card.dart';
+import '../../widgets/live_sync_banner.dart';
 import '../../widgets/quick_action_tile.dart';
 import '../../widgets/section_header.dart';
 import '../../widgets/splitra_logo.dart';
@@ -46,6 +48,9 @@ class HomeScreen extends StatelessWidget {
     this.onOpenNotifications,
     this.themeMode = ThemeMode.system,
     this.onThemeModeChanged,
+    this.syncStatus = SyncStatus.localLive,
+    this.syncEventCount = 0,
+    this.onOpenSyncDetails,
     this.onUpdateRequestStatus,
     this.onUpdateGroup,
     this.userName,
@@ -68,6 +73,9 @@ class HomeScreen extends StatelessWidget {
   final VoidCallback? onOpenNotifications;
   final ThemeMode themeMode;
   final ValueChanged<ThemeMode>? onThemeModeChanged;
+  final SyncStatus syncStatus;
+  final int syncEventCount;
+  final VoidCallback? onOpenSyncDetails;
   final Future<void> Function(
     String requestId,
     ExpenseRequestStatus status,
@@ -275,8 +283,19 @@ class HomeScreen extends StatelessWidget {
                 ),
               ],
             ),
+            if (onOpenSyncDetails != null) ...[
+              const SizedBox(height: AppSpacing.md),
+              Align(
+                alignment: Alignment.centerLeft,
+                child: LiveSyncChip(
+                  status: syncStatus,
+                  eventCount: syncEventCount,
+                  onTap: onOpenSyncDetails,
+                ),
+              ),
+            ],
             if (onOpenSearch != null) ...[
-              const SizedBox(height: AppSpacing.lg),
+              const SizedBox(height: AppSpacing.md),
               AppCard(
                 onTap: onOpenSearch,
                 padding: const EdgeInsets.symmetric(
