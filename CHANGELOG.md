@@ -4,6 +4,27 @@ All notable commit-by-commit progressions for this project are documented in thi
 
 ---
 
+## [8c08018] - 2026-12-31 14:59:46 IST
+
+- **Progression**: `e6a97d5` --> `aafb666` --> `8c08018`
+- **Old Commit Hash**: `e6a97d5`
+- **New Commit Hash**: `8c08018`
+- **Timestamp (IST)**: `2026-12-31 14:59:46 IST`
+- **Commit Message**: `feat(reminders): add automatic reminders for pending requests and unpaid balances`
+
+### Progression Summary
+Added Clean Architecture reminders layer: `PaymentReminder` entity (`ReminderSourceType`: `pendingRequest`, `unpaidBalance`), `ReminderRepository` contract, `SyncAutomaticReminders` use case (automatically deriving reminders from pending requests and unpaid balances while preserving completion states), `PaymentReminderModel`, and `LocalReminderRepository` backed by `SharedPreferences`.
+Built `ReminderTile` (showing scheduled/overdue/completed reminder dates, source badge, amount, and Complete/Reopen button) and `RemindersScreen` (Active/Completed KPIs, filter chips, sync action, and separate Active/Completed sections).
+Wired automatic reminder sync into `SplitraApp` whenever requests or payments change, and added entry points on `HomeScreen` (live active reminders card) and `ProfileScreen` (Reminders tile).
+Verified with `flutter analyze` (0 issues), `flutter test` (60/60 passing including compact `320x640` overflow check), and `flutter build web --release`.
+
+### Keylogger Report
+Latest file in `setup/keylogger/Windows/logs/` remains `2026-12-31__14-23-40.log` (0 bytes), preceded by `2026-12-31__13-03-19.log` (2357 bytes).
+File contents were not read or reproduced into the changelog.
+All automatic reminder logic, UI screens, tests, and commits in this progression were performed through the AI assistant workflow.
+
+---
+
 ## [e6a97d5] - 2026-12-31 14:54:27 IST
 
 - **Progression**: `ac1b371` --> `4d542b0` --> `e6a97d5`
