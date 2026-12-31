@@ -4,6 +4,27 @@ All notable commit-by-commit progressions for this project are documented in thi
 
 ---
 
+## [40a0d6e] - 2026-12-31 13:12:46 IST
+
+- **Progression**: `29c943b` --> `93ac96b` --> `40a0d6e`
+- **Old Commit Hash**: `29c943b`
+- **New Commit Hash**: `40a0d6e`
+- **Timestamp (IST)**: `2026-12-31 13:12:46 IST`
+- **Commit Message**: `feat(split): add equal, custom amount, and percentage expense splitting`
+
+### Progression Summary
+Added `SplitMethod` (`equal`, `custom`, `percentage`), `MemberSplitShare` domain entity, and `CalculateExpenseSplit` use case with exact paise-level rounding and live balance validation.
+Extended `ExpenseEntry`, `CreateExpenseEntry`, and `ExpenseEntryModel` to persist split method and each member's calculated share locally.
+Built `ExpenseSplitSection` (member toggles, Equal/Custom/Percent segmented modes, `Even out` helper, share progress bars, live status banner) and `SplitShareBreakdown` inside `ExpenseDetailsSheet`.
+Verified with `flutter analyze` (0 issues), `flutter test` (36/36 passing), and `flutter build web --release`.
+
+### Keylogger Report
+Latest file in `setup/keylogger/Windows/logs/` remains `2026-12-31__13-03-19.log` (0 bytes), preceded by `2026-12-31__12-08-58.log` (4660 bytes).
+File contents were not read or reproduced into the changelog.
+All expense splitting logic, UI breakdown, tests, and commits in this progression were performed through the AI assistant workflow.
+
+---
+
 ## [29c943b] - 2026-12-31 13:06:26 IST
 
 - **Progression**: `84bd16a` --> `44ac93d` --> `29c943b`
