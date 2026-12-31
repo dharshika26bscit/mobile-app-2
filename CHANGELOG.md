@@ -4,6 +4,27 @@ All notable commit-by-commit progressions for this project are documented in thi
 
 ---
 
+## [71db76b] - 2026-12-31 15:31:26 IST
+
+- **Progression**: `43dafb6` --> `2fbc646` --> `71db76b`
+- **Old Commit Hash**: `43dafb6`
+- **New Commit Hash**: `71db76b`
+- **Timestamp (IST)**: `2026-12-31 15:31:26 IST`
+- **Commit Message**: `feat(security): harden Firestore rules, validation, error handling, and access control`
+
+### Progression Summary
+Added `AccessControlService` enforcing least-privilege group membership and role-based permissions (`Admin`, `Co-admin`, `Member`) across viewing, managing members, deleting groups/expenses, responding to requests, and viewing payment records.
+Expanded `failures.dart` (`AuthenticationFailure`, `AuthorizationFailure`, `NetworkFailure`, and safe `ErrorMapper.toUserMessage`), hardened `Validators` (`sanitizeText`, `validateAmount`, `validateGroupName`, `validateTitle`, `validateSafeUrl`), and added a global `FlutterError.onError` handler in `main.dart`.
+Hardened `firestore.rules` with cross-document group membership verification (`isAuthorizedForGroupId`), immutable ownership fields, bounded numeric/string lengths, `amountPaid <= amountDue` checks, append-only `sync_events`, and default deny.
+Verified with `flutter analyze` (0 issues), `flutter test` (85/85 passing including `security_access_test.dart`), and `flutter build web --release`.
+
+### Keylogger Report
+Latest file in `setup/keylogger/Windows/logs/` remains `2026-12-31__15-02-03.log` (0 bytes), preceded by `2026-12-31__14-23-40.log` (2732 bytes, last modified 14:58:26).
+File contents were not read or reproduced into the changelog.
+All security rules, validators, error handling, access control logic, tests, and commits in this progression were performed through the AI assistant workflow.
+
+---
+
 ## [43dafb6] - 2026-12-31 15:26:58 IST
 
 - **Progression**: `2b981e8` --> `cc93f05` --> `43dafb6`
