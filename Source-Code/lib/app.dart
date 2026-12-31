@@ -8,9 +8,11 @@ import 'data/datasources/local_storage_service.dart';
 import 'data/repositories/local_expense_repository.dart';
 import 'data/repositories/local_expense_request_repository.dart';
 import 'data/repositories/local_group_repository.dart';
+import 'data/repositories/local_payment_repository.dart';
 import 'domain/entities/expense_entry.dart';
 import 'domain/entities/expense_group.dart';
 import 'domain/entities/expense_request.dart';
+import 'domain/entities/payment_record.dart';
 import 'presentation/screens/activity/activity_screen.dart';
 import 'presentation/screens/auth/login_screen.dart';
 import 'presentation/screens/auth/register_screen.dart';
@@ -18,6 +20,7 @@ import 'presentation/screens/expenses/expense_entry_screen.dart';
 import 'presentation/screens/groups/groups_screen.dart';
 import 'presentation/screens/home/home_screen.dart';
 import 'presentation/screens/onboarding/onboarding_screen.dart';
+import 'presentation/screens/payments/payments_screen.dart';
 import 'presentation/screens/profile/profile_screen.dart';
 import 'presentation/screens/requests/requests_screen.dart';
 import 'presentation/screens/splash/splash_screen.dart';
@@ -53,9 +56,12 @@ class _SplitraAppState extends State<SplitraApp> {
       LocalExpenseRepository(widget.localStorage);
   late final LocalExpenseRequestRepository _requestRepository =
       LocalExpenseRequestRepository(widget.localStorage);
+  late final LocalPaymentRepository _paymentRepository =
+      LocalPaymentRepository(widget.localStorage);
   late List<ExpenseGroup> _groups = _groupRepository.loadGroups();
   late List<ExpenseEntry> _expenses = _expenseRepository.loadExpenses();
   late List<ExpenseRequest> _requests = _requestRepository.loadRequests();
+  late List<PaymentRecord> _payments = _paymentRepository.loadPayments();
   late String? _userName =
       widget.localStorage?.readString(AppConstants.userNameKey);
   late String? _userEmail =
@@ -192,6 +198,23 @@ class _SplitraAppState extends State<SplitraApp> {
     await _requestRepository.saveRequests(_requests);
   }
 
+  Future<void> _handleUpdatePayment(PaymentRecord updated) async {
+    setState(() {
+      _payments = _payments
+          .map((record) => record.id == updated.id ? updated : record)
+          .toList();
+    });
+    await _paymentRepository.savePayments(_payments);
+  }
+
+  Future<void> _openPayments(BuildContext context) async {
+    await PaymentsScreen.open(
+      context,
+      records: _payments,
+      onUpdateRecord: _handleUpdatePayment,
+    );
+  }
+
   Future<void> _openRequests(BuildContext context) async {
     await RequestsScreen.open(
       context,
@@ -279,6 +302,7 @@ class _SplitraAppState extends State<SplitraApp> {
                       onOpenGroups: () => _selectTab(1),
                       onOpenActivity: () => _selectTab(2),
                       onOpenRequests: () => _openRequests(shellContext),
+                      onOpenPayments: () => _openPayments(shellContext),
                       onUpdateRequestStatus: _handleUpdateRequestStatus,
                       onQuickAddExpense: () => _openQuickAdd(shellContext),
                       onCreateGroup: () => _openCreateGroup(shellContext),

@@ -36,6 +36,7 @@ class HomeScreen extends StatelessWidget {
     required this.expenses,
     this.requests = const [],
     this.onOpenRequests,
+    this.onOpenPayments,
     this.onUpdateRequestStatus,
     this.onUpdateGroup,
     this.userName,
@@ -49,6 +50,7 @@ class HomeScreen extends StatelessWidget {
   final List<ExpenseEntry> expenses;
   final List<ExpenseRequest> requests;
   final VoidCallback? onOpenRequests;
+  final VoidCallback? onOpenPayments;
   final Future<void> Function(
     String requestId,
     ExpenseRequestStatus status,
@@ -92,7 +94,8 @@ class HomeScreen extends StatelessWidget {
         icon: Icons.handshake_rounded,
         label: AppStrings.settleUp,
         color: AppColors.settled,
-        onTap: () => _showPreviewNotice(context, AppStrings.comingSoonMessage),
+        onTap: onOpenPayments ??
+            () => _showPreviewNotice(context, AppStrings.comingSoonMessage),
       ),
       QuickActionTile(
         icon: Icons.send_rounded,
@@ -226,8 +229,11 @@ class HomeScreen extends StatelessWidget {
               youAreOwed: PreviewData.totalOwed,
               youOwe: PreviewData.totalYouOwe,
               onAddExpense: onQuickAddExpense,
-              onSettleUp: () =>
-                  _showPreviewNotice(context, AppStrings.comingSoonMessage),
+              onSettleUp: onOpenPayments ??
+                  () => _showPreviewNotice(
+                        context,
+                        AppStrings.comingSoonMessage,
+                      ),
             ),
             const SizedBox(height: AppSpacing.xxl),
             const SectionHeader(title: AppStrings.overviewStats),

@@ -180,6 +180,26 @@ abstract final class AppStrings {
       'Send a shared expense request to remind group members what they owe.';
   static const String deleteRequest = 'Delete request';
 
+  // Payment tracking
+  static const String paymentsTitle = 'Payment tracking';
+  static const String totalContributionsLabel = 'Total contributions';
+  static const String remainingBalanceLabel = 'Remaining balance';
+  static const String paidMembersTitle = 'Paid members';
+  static const String unpaidMembersTitle = 'Not paid yet';
+  static const String confirmPaymentTitle = 'Confirm payment';
+  static const String confirmPaymentSubtitle =
+      'Please verify this member’s payment before updating their status.';
+  static const String confirmPaymentCta = 'Confirm paid';
+  static const String revertPaymentTitle = 'Mark as unpaid?';
+  static const String revertPaymentSubtitle =
+      'This will restore the member’s remaining balance on the tracker.';
+  static const String revertPaymentCta = 'Mark unpaid';
+  static const String paymentConfirmedMessage = 'Payment confirmed';
+  static const String paymentRevertedMessage = 'Marked as not paid';
+  static const String noPaymentsTitle = 'No payment records';
+  static const String noPaymentsMessage =
+      'Try adjusting the status or group filter to view member balances.';
+
   // Profile screen
   static const String profileTitle = 'Profile';
   static const String profileSubtitle = 'Smart Bill Splitter';

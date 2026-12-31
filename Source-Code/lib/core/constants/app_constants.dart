@@ -18,4 +18,5 @@ abstract final class AppConstants {
   static const String groupsStorageKey = 'splitra_expense_groups';
   static const String expensesStorageKey = 'splitra_expense_entries';
   static const String requestsStorageKey = 'splitra_expense_requests';
+  static const String paymentsStorageKey = 'splitra_payment_records';
 }
