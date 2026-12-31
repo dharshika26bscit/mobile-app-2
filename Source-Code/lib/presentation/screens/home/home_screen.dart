@@ -4,6 +4,7 @@ import '../../../core/constants/app_constants.dart';
 import '../../../core/constants/app_spacing.dart';
 import '../../../core/constants/app_strings.dart';
 import '../../../core/theme/app_colors.dart';
+import '../../../core/utils/currency_formatter.dart';
 import '../../../core/utils/responsive.dart';
 import '../../models/preview_data.dart';
 import '../../widgets/activity_tile.dart';
@@ -12,19 +13,25 @@ import '../../widgets/balance_hero_card.dart';
 import '../../widgets/group_preview_card.dart';
 import '../../widgets/quick_action_tile.dart';
 import '../../widgets/section_header.dart';
+import '../../widgets/splitra_logo.dart';
+import '../../widgets/summary_stat_card.dart';
 
-/// Polished landing dashboard showing net balance, shortcuts, groups, and activity.
+/// Polished Splitra dashboard displaying net balance, shared expense stats,
+/// pending requests, completed payments, quick actions, group summaries,
+/// and recent activities.
 class HomeScreen extends StatelessWidget {
   const HomeScreen({
     super.key,
     required this.onOpenGroups,
     required this.onOpenActivity,
     required this.onQuickAddExpense,
+    this.userName,
   });
 
   final VoidCallback onOpenGroups;
   final VoidCallback onOpenActivity;
   final VoidCallback onQuickAddExpense;
+  final String? userName;
 
   void _showPreviewNotice(BuildContext context, String message) {
     ScaffoldMessenger.of(context)
@@ -39,6 +46,11 @@ class HomeScreen extends StatelessWidget {
     final paddingH = Responsive.horizontalPadding(context);
     final actionColumns = Responsive.quickActionColumns(context);
     final groupColumns = Responsive.gridColumns(context);
+    final brightness = theme.brightness;
+
+    final greeting = (userName != null && userName!.trim().isNotEmpty)
+        ? 'Hi, ${userName!.trim()}'
+        : AppConstants.appName;
 
     final quickActions = <Widget>[
       QuickActionTile(
@@ -67,7 +79,37 @@ class HomeScreen extends StatelessWidget {
       ),
     ];
 
-    final featuredGroups = PreviewData.groups.take(2).toList();
+    final totalSharedCard = SummaryStatCard(
+      label: AppStrings.totalSharedExpenses,
+      value: CurrencyFormatter.format(PreviewData.monthlySplit),
+      subtitle: 'Across ${PreviewData.groups.length} active groups',
+      badgeText: 'This month',
+      icon: Icons.account_balance_wallet_rounded,
+      accentColor: AppColors.primarySeed,
+      onTap: onOpenActivity,
+    );
+    final pendingRequestsCard = SummaryStatCard(
+      label: AppStrings.pendingRequests,
+      value: '${PreviewData.pendingRequestsCount} pending',
+      subtitle:
+          '${CurrencyFormatter.format(PreviewData.pendingRequestsTotal)} awaiting',
+      badgeText: 'Action due',
+      icon: Icons.hourglass_top_rounded,
+      accentColor: AppColors.accent,
+      onTap: onOpenActivity,
+    );
+    final completedPaymentsCard = SummaryStatCard(
+      label: AppStrings.completedPayments,
+      value: '${PreviewData.completedPaymentsCount} settled',
+      subtitle:
+          '${CurrencyFormatter.format(PreviewData.completedPaymentsTotal)} cleared',
+      badgeText: 'Completed',
+      icon: Icons.verified_rounded,
+      accentColor: AppColors.positiveFor(brightness),
+      onTap: onOpenActivity,
+    );
+
+    final featuredGroups = PreviewData.groups;
     final recentActivities = PreviewData.activities.take(3).toList();
 
     return SafeArea(
@@ -82,30 +124,16 @@ class HomeScreen extends StatelessWidget {
           children: [
             Row(
               children: [
-                Container(
-                  width: 42,
-                  height: 42,
-                  decoration: BoxDecoration(
-                    gradient: const LinearGradient(
-                      colors: [AppColors.primaryDeep, AppColors.secondary],
-                      begin: Alignment.topLeft,
-                      end: Alignment.bottomRight,
-                    ),
-                    borderRadius: BorderRadius.circular(AppSpacing.radiusMd),
-                  ),
-                  child: const Icon(
-                    Icons.call_split_rounded,
-                    color: Colors.white,
-                    size: 22,
-                  ),
-                ),
+                const SplitraLogo(size: 42, onDark: false, showShadow: false),
                 const SizedBox(width: AppSpacing.md),
                 Expanded(
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
-                        AppConstants.appName,
+                        greeting,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
                         style: theme.textTheme.headlineSmall?.copyWith(
                           fontWeight: FontWeight.w800,
                         ),
@@ -123,9 +151,14 @@ class HomeScreen extends StatelessWidget {
                 ),
                 IconButton.filledTonal(
                   tooltip: AppStrings.notifications,
-                  onPressed: () =>
-                      _showPreviewNotice(context, 'All caught up! No new alerts.'),
-                  icon: const Icon(Icons.notifications_none_rounded),
+                  onPressed: () => _showPreviewNotice(
+                    context,
+                    '${PreviewData.pendingRequestsCount} pending payment requests.',
+                  ),
+                  icon: Badge.count(
+                    count: PreviewData.pendingRequestsCount,
+                    child: const Icon(Icons.notifications_none_rounded),
+                  ),
                 ),
               ],
             ),
@@ -137,6 +170,48 @@ class HomeScreen extends StatelessWidget {
               onAddExpense: onQuickAddExpense,
               onSettleUp: () =>
                   _showPreviewNotice(context, AppStrings.comingSoonMessage),
+            ),
+            const SizedBox(height: AppSpacing.xxl),
+            const SectionHeader(title: AppStrings.overviewStats),
+            const SizedBox(height: AppSpacing.sm),
+            LayoutBuilder(
+              builder: (context, constraints) {
+                if (constraints.maxWidth >= 600) {
+                  return Row(
+                    children: [
+                      Expanded(child: totalSharedCard),
+                      const SizedBox(width: AppSpacing.md),
+                      Expanded(child: pendingRequestsCard),
+                      const SizedBox(width: AppSpacing.md),
+                      Expanded(child: completedPaymentsCard),
+                    ],
+                  );
+                }
+                if (constraints.maxWidth < 330) {
+                  return Column(
+                    children: [
+                      totalSharedCard,
+                      const SizedBox(height: AppSpacing.sm),
+                      pendingRequestsCard,
+                      const SizedBox(height: AppSpacing.sm),
+                      completedPaymentsCard,
+                    ],
+                  );
+                }
+                return Column(
+                  children: [
+                    totalSharedCard,
+                    const SizedBox(height: AppSpacing.sm),
+                    Row(
+                      children: [
+                        Expanded(child: pendingRequestsCard),
+                        const SizedBox(width: AppSpacing.sm),
+                        Expanded(child: completedPaymentsCard),
+                      ],
+                    ),
+                  ],
+                );
+              },
             ),
             const SizedBox(height: AppSpacing.xxl),
             const SectionHeader(title: AppStrings.quickActions),

@@ -1,6 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:splitra/app.dart';
+import 'package:splitra/presentation/screens/activity/activity_screen.dart';
 import 'package:splitra/presentation/screens/groups/groups_screen.dart';
 
 void main() {
@@ -16,7 +17,22 @@ void main() {
 
     expect(find.text('Splitra'), findsWidgets);
     expect(find.text('₹1840.00'), findsOneWidget);
+    expect(find.text('Total shared expenses'), findsOneWidget);
+    expect(find.text('Pending requests'), findsOneWidget);
+    expect(find.text('Completed payments'), findsOneWidget);
+
+    final homeList = find.byType(Scrollable).first;
+    await tester.scrollUntilVisible(find.text('Quick actions'), 250,
+        scrollable: homeList);
     expect(find.text('Quick actions'), findsOneWidget);
+
+    await tester.scrollUntilVisible(find.text('Group summaries'), 250,
+        scrollable: homeList);
+    expect(find.text('Group summaries'), findsOneWidget);
+
+    await tester.scrollUntilVisible(find.text('Recent activity'), 250,
+        scrollable: homeList);
+    expect(find.text('Recent activity'), findsOneWidget);
 
     // Open Quick Add bottom sheet from the floating action button.
     await tester.tap(find.text('Split'));
@@ -69,7 +85,13 @@ void main() {
     expect(find.text('Monthly summary'), findsOneWidget);
     await tester.tap(find.widgetWithText(ChoiceChip, 'Settled'));
     await tester.pumpAndSettle();
-    expect(find.text('Settled with Rohan'), findsOneWidget);
+    expect(
+      find.descendant(
+        of: find.byType(ActivityScreen),
+        matching: find.text('Settled with Rohan'),
+      ),
+      findsOneWidget,
+    );
 
     // Switch to Profile and toggle theme mode.
     await tester.tap(

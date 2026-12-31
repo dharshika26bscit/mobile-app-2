@@ -150,6 +150,7 @@ class _SplitraAppState extends State<SplitraApp> {
 
                   final screens = <Widget>[
                     HomeScreen(
+                      userName: _userName,
                       onOpenGroups: () => _selectTab(1),
                       onOpenActivity: () => _selectTab(2),
                       onQuickAddExpense: () => _openQuickAdd(shellContext),

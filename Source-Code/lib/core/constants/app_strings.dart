@@ -62,6 +62,10 @@ abstract final class AppStrings {
   // Home screen
   static const String greetingSubtitle = 'Ready to split smarter today?';
   static const String balanceOverview = 'Balance overview';
+  static const String overviewStats = 'Expense overview';
+  static const String totalSharedExpenses = 'Total shared expenses';
+  static const String pendingRequests = 'Pending requests';
+  static const String completedPayments = 'Completed payments';
   static const String youAreOwed = 'You are owed';
   static const String youOwe = 'You owe';
   static const String netBalance = 'Net balance';
@@ -70,7 +74,7 @@ abstract final class AppStrings {
   static const String createGroup = 'New group';
   static const String settleUp = 'Settle up';
   static const String scanBill = 'Scan bill';
-  static const String yourGroups = 'Your groups';
+  static const String yourGroups = 'Group summaries';
   static const String recentActivity = 'Recent activity';
   static const String seeAll = 'See all';
   static const String settledBadge = 'Settled up';

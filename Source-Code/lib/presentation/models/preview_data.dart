@@ -58,6 +58,10 @@ abstract final class PreviewData {
   static const double totalYouOwe = 640.00;
   static const double netBalance = totalOwed - totalYouOwe;
   static const double monthlySplit = 12450.00;
+  static const int pendingRequestsCount = 3;
+  static const double pendingRequestsTotal = 1640.00;
+  static const int completedPaymentsCount = 4;
+  static const double completedPaymentsTotal = 3120.00;
   static const int settlementsCount = 4;
 
   static const List<GroupPreview> groups = [
