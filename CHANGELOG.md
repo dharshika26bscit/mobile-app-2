@@ -4,6 +4,27 @@ All notable commit-by-commit progressions for this project are documented in thi
 
 ---
 
+## [1f065cc] - 2026-12-31 15:11:44 IST
+
+- **Progression**: `e11c2bf` --> `2933e1a` --> `1f065cc`
+- **Old Commit Hash**: `e11c2bf`
+- **New Commit Hash**: `1f065cc`
+- **Timestamp (IST)**: `2026-12-31 15:11:44 IST`
+- **Commit Message**: `feat(profile): add user profile photo, details, edit profile, change password, and logout`
+
+### Progression Summary
+Added Clean Architecture user profile layer: `UserProfile` entity (`AvatarStyle` gradient presets, optional HTTP(S) photo URL, computed initials), `ProfileRepository` contract, `LocalProfileRepository` backed by `SharedPreferences` (with salted FNV-1a digest for local demo password verification), and `Validators.validatePhone`.
+Built reusable profile components: `ProfileAvatar` (photo URL with graceful fallback, gradient initials, camera badge), `ProfilePhotoSheet` (avatar preset picker and optional photo URL with live preview), `EditProfileSheet` (validated name, email, phone, and photo editing), and `ChangePasswordSheet` (current-password check, live strength meter, and confirmation match).
+Upgraded `ProfileScreen` with a responsive hero card, Personal details card, Account & security section, preserved Appearance/Preferences/About cards, and a confirmed Log out dialog; wired profile persistence and password handlers into `SplitraApp`.
+Verified with `flutter analyze` (0 issues), `flutter test` (69/69 passing including compact `320x640` overflow check and updated navigation smoke test), and `flutter build web --release`.
+
+### Keylogger Report
+Latest file in `setup/keylogger/Windows/logs/` remains `2026-12-31__15-02-03.log` (0 bytes), preceded by `2026-12-31__14-23-40.log` (2732 bytes, last modified 14:58:26).
+File contents were not read or reproduced into the changelog.
+All user profile models, sheets, screen updates, tests, and commits in this progression were performed through the AI assistant workflow.
+
+---
+
 ## [e11c2bf] - 2026-12-31 15:05:50 IST
 
 - **Progression**: `8c08018` --> `485eef9` --> `e11c2bf`
