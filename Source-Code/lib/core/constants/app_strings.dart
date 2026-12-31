@@ -131,14 +131,27 @@ abstract final class AppStrings {
   static const String noActivityMessage =
       'Try switching the filter to see all expenses and settlements.';
 
-  // Quick add bottom sheet
+  // Expense entry & details
   static const String quickAddTitle = 'Add shared expense';
   static const String quickAddSubtitle =
-      'Preview how quickly you can log and split a bill.';
-  static const String expenseTitleLabel = 'Description';
+      'Enter expense details, category, date, and who paid.';
+  static const String expenseTitleLabel = 'Expense title';
   static const String expenseTitleHint = 'e.g. Weekend dinner';
   static const String expenseAmountLabel = 'Amount';
   static const String expenseAmountHint = '0.00';
+  static const String expenseCategoryLabel = 'Category';
+  static const String expenseDateLabel = 'Date';
+  static const String expenseDescriptionLabel = 'Description';
+  static const String expenseDescriptionHint =
+      'Add notes, receipt details, or split context...';
+  static const String payerDetailsLabel = 'Payer details';
+  static const String paidByLabel = 'Paid by';
+  static const String paidByHint = 'Enter payer name';
+  static const String paymentModeLabel = 'Payment mode';
+  static const String expenseGroupLabel = 'Group (optional)';
+  static const String saveExpenseCta = 'Save expense';
+  static const String expenseSavedMessage = 'Expense saved';
+  static const String deleteExpense = 'Delete expense';
   static const String splitTypeLabel = 'Split method';
   static const String splitEqually = 'Equal';
   static const String splitExact = 'Exact';

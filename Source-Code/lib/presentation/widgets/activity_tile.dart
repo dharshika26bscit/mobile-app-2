@@ -1,13 +1,13 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../../core/constants/app_spacing.dart';
-import '../../core/constants/app_strings.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/utils/currency_formatter.dart';
-import '../models/preview_data.dart';
+import '../../domain/entities/expense_entry.dart';
+import '../utils/expense_style.dart';
 import 'category_icon_badge.dart';
 
-/// Clean row component representing a single expense or settlement activity item.
+/// Clean row component representing a single saved expense or settlement entry.
 class ActivityTile extends StatelessWidget {
   const ActivityTile({
     super.key,
@@ -15,7 +15,7 @@ class ActivityTile extends StatelessWidget {
     required this.onTap,
   });
 
-  final ActivityPreview activity;
+  final ExpenseEntry activity;
   final VoidCallback onTap;
 
   @override
@@ -24,17 +24,18 @@ class ActivityTile extends StatelessWidget {
     final colors = theme.colorScheme;
     final brightness = theme.brightness;
 
-    final (amountText, amountColor) = switch (activity.amount) {
-      > 0 => (
-          '+${CurrencyFormatter.format(activity.amount)}',
-          AppColors.positiveFor(brightness),
-        ),
-      < 0 => (
-          CurrencyFormatter.format(activity.amount),
-          AppColors.negativeFor(brightness),
-        ),
-      _ => (AppStrings.settledBadge, colors.onSurfaceVariant),
-    };
+    final isCredit = activity.isPaidByYou || activity.isSettlement;
+    final amountText = isCredit
+        ? '+${CurrencyFormatter.format(activity.amount)}'
+        : '-${CurrencyFormatter.format(activity.amount)}';
+    final amountColor = isCredit
+        ? AppColors.positiveFor(brightness)
+        : AppColors.negativeFor(brightness);
+
+    final payerSummary = activity.isPaidByYou
+        ? 'You paid'
+        : '${activity.payerName} paid';
+    final modeLabel = ExpenseStyle.paymentModeLabel(activity.paymentMode);
 
     return InkWell(
       onTap: onTap,
@@ -46,8 +47,8 @@ class ActivityTile extends StatelessWidget {
         child: Row(
           children: [
             CategoryIconBadge(
-              icon: activity.icon,
-              color: activity.tint,
+              icon: ExpenseStyle.categoryIcon(activity.category),
+              color: ExpenseStyle.categoryColor(activity.category),
               size: 44,
               iconSize: 21,
             ),
@@ -66,7 +67,7 @@ class ActivityTile extends StatelessWidget {
                   ),
                   const SizedBox(height: AppSpacing.xxs),
                   Text(
-                    '${activity.groupName} • ${activity.paidBy}',
+                    '${activity.groupName} • $payerSummary • $modeLabel',
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: theme.textTheme.bodySmall?.copyWith(
@@ -89,7 +90,7 @@ class ActivityTile extends StatelessWidget {
                 ),
                 const SizedBox(height: AppSpacing.xxs),
                 Text(
-                  activity.dateLabel,
+                  ExpenseStyle.formatDate(activity.date, relative: true),
                   style: theme.textTheme.labelSmall?.copyWith(
                     color: colors.onSurfaceVariant,
                   ),

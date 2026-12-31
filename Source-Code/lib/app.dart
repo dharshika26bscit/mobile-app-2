@@ -5,18 +5,20 @@ import 'core/constants/app_strings.dart';
 import 'core/theme/app_theme.dart';
 import 'core/utils/responsive.dart';
 import 'data/datasources/local_storage_service.dart';
+import 'data/repositories/local_expense_repository.dart';
 import 'data/repositories/local_group_repository.dart';
+import 'domain/entities/expense_entry.dart';
 import 'domain/entities/expense_group.dart';
 import 'presentation/screens/activity/activity_screen.dart';
 import 'presentation/screens/auth/login_screen.dart';
 import 'presentation/screens/auth/register_screen.dart';
+import 'presentation/screens/expenses/expense_entry_screen.dart';
 import 'presentation/screens/groups/groups_screen.dart';
 import 'presentation/screens/home/home_screen.dart';
 import 'presentation/screens/onboarding/onboarding_screen.dart';
 import 'presentation/screens/profile/profile_screen.dart';
 import 'presentation/screens/splash/splash_screen.dart';
 import 'presentation/widgets/create_group_sheet.dart';
-import 'presentation/widgets/quick_add_expense_sheet.dart';
 
 enum _AppStage { splash, onboarding, login, register, shell }
 
@@ -44,7 +46,10 @@ class _SplitraAppState extends State<SplitraApp> {
   late _AppStage _stage = widget.skipIntro ? _AppStage.shell : _AppStage.splash;
   late final LocalGroupRepository _groupRepository =
       LocalGroupRepository(widget.localStorage);
+  late final LocalExpenseRepository _expenseRepository =
+      LocalExpenseRepository(widget.localStorage);
   late List<ExpenseGroup> _groups = _groupRepository.loadGroups();
+  late List<ExpenseEntry> _expenses = _expenseRepository.loadExpenses();
   late String? _userName =
       widget.localStorage?.readString(AppConstants.userNameKey);
   late String? _userEmail =
@@ -141,8 +146,40 @@ class _SplitraAppState extends State<SplitraApp> {
       );
   }
 
-  void _openQuickAdd(BuildContext context) {
-    QuickAddExpenseSheet.show(context);
+  Future<void> _handleAddExpense(ExpenseEntry entry) async {
+    setState(() {
+      _expenses = [entry, ..._expenses];
+    });
+    await _expenseRepository.saveExpenses(_expenses);
+  }
+
+  Future<void> _handleDeleteExpense(ExpenseEntry entry) async {
+    setState(() {
+      _expenses = _expenses.where((e) => e.id != entry.id).toList();
+    });
+    await _expenseRepository.saveExpenses(_expenses);
+  }
+
+  Future<void> _openQuickAdd(BuildContext context) async {
+    final created = await ExpenseEntryScreen.open(
+      context,
+      groups: _groups,
+      existingExpenses: _expenses,
+      defaultPayerName: _userName,
+    );
+    if (created == null || !mounted) return;
+    await _handleAddExpense(created);
+    if (!context.mounted) return;
+    setState(() => _selectedIndex = 2);
+    ScaffoldMessenger.of(context)
+      ..hideCurrentSnackBar()
+      ..showSnackBar(
+        SnackBar(
+          content: Text(
+            '${AppStrings.expenseSavedMessage}: "${created.title}"',
+          ),
+        ),
+      );
   }
 
   @override
@@ -193,6 +230,7 @@ class _SplitraAppState extends State<SplitraApp> {
                     HomeScreen(
                       userName: _userName,
                       groups: _groups,
+                      expenses: _expenses,
                       onOpenGroups: () => _selectTab(1),
                       onOpenActivity: () => _selectTab(2),
                       onQuickAddExpense: () => _openQuickAdd(shellContext),
@@ -205,7 +243,11 @@ class _SplitraAppState extends State<SplitraApp> {
                       onUpdateGroup: _handleUpdateGroup,
                       initialMember: _userName,
                     ),
-                    const ActivityScreen(),
+                    ActivityScreen(
+                      expenses: _expenses,
+                      onAddExpense: () => _openQuickAdd(shellContext),
+                      onDeleteExpense: _handleDeleteExpense,
+                    ),
                     ProfileScreen(
                       themeMode: _themeMode,
                       onThemeModeChanged: _setThemeMode,

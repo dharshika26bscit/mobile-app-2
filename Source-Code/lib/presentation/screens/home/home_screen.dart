@@ -6,11 +6,13 @@ import '../../../core/constants/app_strings.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/utils/currency_formatter.dart';
 import '../../../core/utils/responsive.dart';
+import '../../../domain/entities/expense_entry.dart';
 import '../../../domain/entities/expense_group.dart';
 import '../../models/preview_data.dart';
 import '../../widgets/activity_tile.dart';
 import '../../widgets/app_card.dart';
 import '../../widgets/balance_hero_card.dart';
+import '../../widgets/expense_details_sheet.dart';
 import '../../widgets/group_details_sheet.dart';
 import '../../widgets/group_preview_card.dart';
 import '../../widgets/quick_action_tile.dart';
@@ -29,6 +31,7 @@ class HomeScreen extends StatelessWidget {
     required this.onQuickAddExpense,
     required this.onCreateGroup,
     required this.groups,
+    required this.expenses,
     this.onUpdateGroup,
     this.userName,
   });
@@ -38,6 +41,7 @@ class HomeScreen extends StatelessWidget {
   final VoidCallback onQuickAddExpense;
   final VoidCallback onCreateGroup;
   final List<ExpenseGroup> groups;
+  final List<ExpenseEntry> expenses;
   final Future<void> Function(ExpenseGroup group)? onUpdateGroup;
   final String? userName;
 
@@ -87,12 +91,16 @@ class HomeScreen extends StatelessWidget {
       ),
     ];
 
+    final totalExpensesAmount = expenses.fold<double>(
+      0,
+      (sum, entry) => sum + entry.amount,
+    );
     final totalSharedCard = SummaryStatCard(
       label: AppStrings.totalSharedExpenses,
-      value: CurrencyFormatter.format(PreviewData.monthlySplit),
+      value: CurrencyFormatter.format(totalExpensesAmount),
       subtitle:
-          'Across ${groups.length} ${groups.length == 1 ? 'active group' : 'active groups'}',
-      badgeText: 'This month',
+          '${expenses.length} logged • ${groups.length} ${groups.length == 1 ? 'group' : 'groups'}',
+      badgeText: 'Live total',
       icon: Icons.account_balance_wallet_rounded,
       accentColor: AppColors.primarySeed,
       onTap: onOpenActivity,
@@ -119,7 +127,10 @@ class HomeScreen extends StatelessWidget {
     );
 
     final featuredGroups = groups;
-    final recentActivities = PreviewData.activities.take(3).toList();
+    final recentActivities = ([...expenses]
+          ..sort((a, b) => b.date.compareTo(a.date)))
+        .take(3)
+        .toList();
 
     return SafeArea(
       child: ResponsiveContainer(
@@ -267,7 +278,10 @@ class HomeScreen extends StatelessWidget {
                   for (var i = 0; i < recentActivities.length; i++) ...[
                     ActivityTile(
                       activity: recentActivities[i],
-                      onTap: onOpenActivity,
+                      onTap: () => ExpenseDetailsSheet.show(
+                        context,
+                        recentActivities[i],
+                      ),
                     ),
                     if (i < recentActivities.length - 1)
                       const Divider(height: 1, indent: 72),
