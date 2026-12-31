@@ -4,6 +4,27 @@ All notable commit-by-commit progressions for this project are documented in thi
 
 ---
 
+## [b88a0fb] - 2026-12-31 11:17:15 IST
+
+- **Progression**: `6df50ab` --> `2132996` --> `b88a0fb`
+- **Old Commit Hash**: `6df50ab`
+- **New Commit Hash**: `b88a0fb`
+- **Timestamp (IST)**: `2026-12-31 11:17:15 IST`
+- **Commit Message**: `feat(ui): design modern responsive Splitra interface and smooth navigation`
+
+### Progression Summary
+Upgraded Splitra's Material 3 design system with a refined emerald-teal and amber palette, layered light/dark surface tokens, typography scale, and responsive layout helpers (`Responsive`, `ResponsiveContainer`).
+Added polished reusable UI widgets (`BalanceHeroCard`, `CategoryIconBadge`, `QuickActionTile`, `GroupPreviewCard`, `ActivityTile`, `QuickAddExpenseSheet`) and UI-only preview data for visual showcase.
+Redesigned Home, Groups (with search & category chips), Activity (with summary stats & filter chips), and Profile (with Auto/Light/Dark segmented switcher), plus smooth fade-indexed navigation transitioning to `NavigationRail` on expanded screens.
+Verified with `flutter analyze` (0 issues), `flutter test` (6/6 passing across 320x640, 390x844, and 840x900 viewports), and `flutter build web --release`.
+
+### Keylogger Report
+Latest file in `setup/keylogger/Windows/logs/` remains `2026-12-31__11-00-11.log` (11 bytes), preceded by `2026-12-31__10-54-25.log` (790 bytes).
+File contents were not read or reproduced into the changelog.
+All UI implementation, responsive verification, and commits in this progression were performed through the AI assistant workflow.
+
+---
+
 ## [6df50ab] - 2026-12-31 11:11:43 IST
 
 - **Progression**: `a95a8d8` --> `6df50ab`
