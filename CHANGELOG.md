@@ -4,6 +4,27 @@ All notable commit-by-commit progressions for this project are documented in thi
 
 ---
 
+## [489d966] - 2026-12-31 12:17:23 IST
+
+- **Progression**: `b88a0fb` --> `dfe3656` --> `489d966`
+- **Old Commit Hash**: `b88a0fb`
+- **New Commit Hash**: `489d966`
+- **Timestamp (IST)**: `2026-12-31 12:17:23 IST`
+- **Commit Message**: `feat(splash): add animated Splitra splash screen and onboarding flow`
+
+### Progression Summary
+Added a custom geometric `SplitraLogo` widget drawn with `CustomPaint` reflecting Splitra's emerald-teal and warm amber palette.
+Built an animated `SplashScreen` featuring the logo with a pulsing halo ring, app name, tagline `"Share expenses, stay connected"`, animated progress bar, pulsing dots, and automatic transition to onboarding.
+Built a 3-slide responsive `OnboardingScreen` with skip/next/get-started controls and wired the smooth `SplashScreen` -> `OnboardingScreen` -> main shell flow inside `SplitraApp`.
+Verified with `flutter analyze` (0 issues), `flutter test` (8/8 passing including splash auto-navigation and compact `320x640` layouts), and `flutter build web --release`.
+
+### Keylogger Report
+Latest file in `setup/keylogger/Windows/logs/` is `2026-12-31__12-08-58.log` (0 bytes), preceded by `2026-12-31__11-00-11.log` (1319 bytes).
+File contents were not read or reproduced into the changelog.
+All splash, onboarding, test, and commit steps in this progression were performed through the AI assistant workflow.
+
+---
+
 ## [b88a0fb] - 2026-12-31 11:17:15 IST
 
 - **Progression**: `6df50ab` --> `2132996` --> `b88a0fb`
