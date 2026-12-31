@@ -4,6 +4,27 @@ All notable commit-by-commit progressions for this project are documented in thi
 
 ---
 
+## [c428397] - 2026-12-31 12:23:39 IST
+
+- **Progression**: `489d966` --> `2e83a6d` --> `c428397`
+- **Old Commit Hash**: `489d966`
+- **New Commit Hash**: `c428397`
+- **Timestamp (IST)**: `2026-12-31 12:23:39 IST`
+- **Commit Message**: `feat(auth): add login, registration, validation, and forgot password flow`
+
+### Progression Summary
+Added reusable form validation helpers (`Validators`) covering full name, email format, password rules, confirm-password matching, and password strength scoring.
+Created `AuthTextField` (with show/hide password toggle) and `ForgotPasswordSheet` (validated email input with confirmation state), plus crisp error borders in `AppTheme`.
+Built responsive `LoginScreen` and `RegisterScreen` with password strength meter and wired `SplashScreen` -> `OnboardingScreen` -> `LoginScreen` / `RegisterScreen` -> main shell, plus sign-out and user display on `ProfileScreen`.
+Verified with `flutter analyze` (0 issues), `flutter test` (15/15 passing), and `flutter build web --release`.
+
+### Keylogger Report
+Latest file in `setup/keylogger/Windows/logs/` remains `2026-12-31__12-08-58.log` (0 bytes), preceded by `2026-12-31__11-00-11.log` (1319 bytes).
+File contents were not read or reproduced into the changelog.
+All auth screen, validation, testing, and commit steps in this progression were performed through the AI assistant workflow.
+
+---
+
 ## [489d966] - 2026-12-31 12:17:23 IST
 
 - **Progression**: `b88a0fb` --> `dfe3656` --> `489d966`
