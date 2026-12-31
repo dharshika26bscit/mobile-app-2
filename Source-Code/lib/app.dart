@@ -8,15 +8,26 @@ import 'data/datasources/local_storage_service.dart';
 import 'presentation/screens/activity/activity_screen.dart';
 import 'presentation/screens/groups/groups_screen.dart';
 import 'presentation/screens/home/home_screen.dart';
+import 'presentation/screens/onboarding/onboarding_screen.dart';
 import 'presentation/screens/profile/profile_screen.dart';
+import 'presentation/screens/splash/splash_screen.dart';
 import 'presentation/widgets/quick_add_expense_sheet.dart';
 
-/// Root widget configuring Material 3 themes, smooth tab transitions,
-/// and responsive navigation (bottom bar on phones, side rail on tablets).
+enum _AppStage { splash, onboarding, shell }
+
+/// Root widget configuring Material 3 themes, splash -> onboarding flow,
+/// smooth tab transitions, and responsive navigation.
 class SplitraApp extends StatefulWidget {
-  const SplitraApp({super.key, this.localStorage});
+  const SplitraApp({
+    super.key,
+    this.localStorage,
+    this.skipIntro = false,
+    this.splashDuration = AppConstants.splashDuration,
+  });
 
   final LocalStorageService? localStorage;
+  final bool skipIntro;
+  final Duration splashDuration;
 
   @override
   State<SplitraApp> createState() => _SplitraAppState();
@@ -25,6 +36,7 @@ class SplitraApp extends StatefulWidget {
 class _SplitraAppState extends State<SplitraApp> {
   int _selectedIndex = 0;
   late ThemeMode _themeMode = _loadInitialThemeMode();
+  late _AppStage _stage = widget.skipIntro ? _AppStage.shell : _AppStage.splash;
 
   ThemeMode _loadInitialThemeMode() {
     final stored = widget.localStorage?.readString(
@@ -47,6 +59,17 @@ class _SplitraAppState extends State<SplitraApp> {
     widget.localStorage?.writeString(AppConstants.themeModeStorageKey, value);
   }
 
+  void _handleSplashFinished() {
+    if (!mounted) return;
+    setState(() => _stage = _AppStage.onboarding);
+  }
+
+  void _handleOnboardingComplete() {
+    widget.localStorage?.writeBool(AppConstants.onboardingCompleteKey, true);
+    if (!mounted) return;
+    setState(() => _stage = _AppStage.shell);
+  }
+
   void _selectTab(int index) {
     if (index == _selectedIndex) return;
     setState(() => _selectedIndex = index);
@@ -64,124 +87,155 @@ class _SplitraAppState extends State<SplitraApp> {
       theme: AppTheme.light,
       darkTheme: AppTheme.dark,
       themeMode: _themeMode,
-      home: Builder(
-        builder: (shellContext) {
-          final isExpanded = Responsive.isExpanded(shellContext);
-          final borderColor = Theme.of(shellContext).dividerTheme.color;
-
-          final screens = <Widget>[
-            HomeScreen(
-              onOpenGroups: () => _selectTab(1),
-              onOpenActivity: () => _selectTab(2),
-              onQuickAddExpense: () => _openQuickAdd(shellContext),
+      home: AnimatedSwitcher(
+        duration: const Duration(milliseconds: 420),
+        switchInCurve: Curves.easeOutCubic,
+        switchOutCurve: Curves.easeInCubic,
+        transitionBuilder: (child, animation) => FadeTransition(
+          opacity: animation,
+          child: child,
+        ),
+        child: switch (_stage) {
+          _AppStage.splash => SplashScreen(
+              key: const ValueKey('splash_stage'),
+              duration: widget.splashDuration,
+              onFinished: _handleSplashFinished,
             ),
-            const GroupsScreen(),
-            const ActivityScreen(),
-            ProfileScreen(
-              themeMode: _themeMode,
-              onThemeModeChanged: _setThemeMode,
+          _AppStage.onboarding => OnboardingScreen(
+              key: const ValueKey('onboarding_stage'),
+              onComplete: _handleOnboardingComplete,
             ),
-          ];
+          _AppStage.shell => KeyedSubtree(
+              key: const ValueKey('shell_stage'),
+              child: Builder(
+                builder: (shellContext) {
+                  final isExpanded = Responsive.isExpanded(shellContext);
+                  final borderColor =
+                      Theme.of(shellContext).dividerTheme.color;
 
-          final body = _SmoothFadeIndexedStack(
-            index: _selectedIndex,
-            children: screens,
-          );
+                  final screens = <Widget>[
+                    HomeScreen(
+                      onOpenGroups: () => _selectTab(1),
+                      onOpenActivity: () => _selectTab(2),
+                      onQuickAddExpense: () => _openQuickAdd(shellContext),
+                    ),
+                    const GroupsScreen(),
+                    const ActivityScreen(),
+                    ProfileScreen(
+                      themeMode: _themeMode,
+                      onThemeModeChanged: _setThemeMode,
+                    ),
+                  ];
 
-          final showFab = _selectedIndex != 3;
+                  final body = _SmoothFadeIndexedStack(
+                    index: _selectedIndex,
+                    children: screens,
+                  );
 
-          if (isExpanded) {
-            return Scaffold(
-              body: Row(
-                children: [
-                  NavigationRail(
-                    selectedIndex: _selectedIndex,
-                    onDestinationSelected: _selectTab,
-                    labelType: NavigationRailLabelType.all,
-                    leading: Padding(
-                      padding: const EdgeInsets.only(top: 12, bottom: 20),
-                      child: FloatingActionButton(
-                        tooltip: AppStrings.addExpense,
-                        onPressed: () => _openQuickAdd(shellContext),
-                        child: const Icon(Icons.add_rounded),
+                  final showFab = _selectedIndex != 3;
+
+                  if (isExpanded) {
+                    return Scaffold(
+                      body: Row(
+                        children: [
+                          NavigationRail(
+                            selectedIndex: _selectedIndex,
+                            onDestinationSelected: _selectTab,
+                            labelType: NavigationRailLabelType.all,
+                            leading: Padding(
+                              padding: const EdgeInsets.only(
+                                top: 12,
+                                bottom: 20,
+                              ),
+                              child: FloatingActionButton(
+                                tooltip: AppStrings.addExpense,
+                                onPressed: () => _openQuickAdd(shellContext),
+                                child: const Icon(Icons.add_rounded),
+                              ),
+                            ),
+                            destinations: const [
+                              NavigationRailDestination(
+                                icon: Icon(Icons.home_outlined),
+                                selectedIcon: Icon(Icons.home_rounded),
+                                label: Text(AppStrings.navHome),
+                              ),
+                              NavigationRailDestination(
+                                icon: Icon(Icons.groups_outlined),
+                                selectedIcon: Icon(Icons.groups_rounded),
+                                label: Text(AppStrings.navGroups),
+                              ),
+                              NavigationRailDestination(
+                                icon: Icon(Icons.receipt_long_outlined),
+                                selectedIcon: Icon(Icons.receipt_long_rounded),
+                                label: Text(AppStrings.navActivity),
+                              ),
+                              NavigationRailDestination(
+                                icon: Icon(Icons.person_outline_rounded),
+                                selectedIcon: Icon(Icons.person_rounded),
+                                label: Text(AppStrings.navProfile),
+                              ),
+                            ],
+                          ),
+                          VerticalDivider(
+                            width: 1,
+                            thickness: 1,
+                            color: borderColor,
+                          ),
+                          Expanded(child: body),
+                        ],
+                      ),
+                    );
+                  }
+
+                  return Scaffold(
+                    body: body,
+                    floatingActionButton: showFab
+                        ? FloatingActionButton.extended(
+                            onPressed: () => _openQuickAdd(shellContext),
+                            icon: const Icon(Icons.add_rounded),
+                            label: const Text('Split'),
+                          )
+                        : null,
+                    bottomNavigationBar: DecoratedBox(
+                      decoration: BoxDecoration(
+                        border: Border(
+                          top: BorderSide(
+                            color: borderColor ?? Colors.transparent,
+                            width: 1,
+                          ),
+                        ),
+                      ),
+                      child: NavigationBar(
+                        selectedIndex: _selectedIndex,
+                        onDestinationSelected: _selectTab,
+                        destinations: const [
+                          NavigationDestination(
+                            icon: Icon(Icons.home_outlined),
+                            selectedIcon: Icon(Icons.home_rounded),
+                            label: AppStrings.navHome,
+                          ),
+                          NavigationDestination(
+                            icon: Icon(Icons.groups_outlined),
+                            selectedIcon: Icon(Icons.groups_rounded),
+                            label: AppStrings.navGroups,
+                          ),
+                          NavigationDestination(
+                            icon: Icon(Icons.receipt_long_outlined),
+                            selectedIcon: Icon(Icons.receipt_long_rounded),
+                            label: AppStrings.navActivity,
+                          ),
+                          NavigationDestination(
+                            icon: Icon(Icons.person_outline_rounded),
+                            selectedIcon: Icon(Icons.person_rounded),
+                            label: AppStrings.navProfile,
+                          ),
+                        ],
                       ),
                     ),
-                    destinations: const [
-                      NavigationRailDestination(
-                        icon: Icon(Icons.home_outlined),
-                        selectedIcon: Icon(Icons.home_rounded),
-                        label: Text(AppStrings.navHome),
-                      ),
-                      NavigationRailDestination(
-                        icon: Icon(Icons.groups_outlined),
-                        selectedIcon: Icon(Icons.groups_rounded),
-                        label: Text(AppStrings.navGroups),
-                      ),
-                      NavigationRailDestination(
-                        icon: Icon(Icons.receipt_long_outlined),
-                        selectedIcon: Icon(Icons.receipt_long_rounded),
-                        label: Text(AppStrings.navActivity),
-                      ),
-                      NavigationRailDestination(
-                        icon: Icon(Icons.person_outline_rounded),
-                        selectedIcon: Icon(Icons.person_rounded),
-                        label: Text(AppStrings.navProfile),
-                      ),
-                    ],
-                  ),
-                  VerticalDivider(width: 1, thickness: 1, color: borderColor),
-                  Expanded(child: body),
-                ],
-              ),
-            );
-          }
-
-          return Scaffold(
-            body: body,
-            floatingActionButton: showFab
-                ? FloatingActionButton.extended(
-                    onPressed: () => _openQuickAdd(shellContext),
-                    icon: const Icon(Icons.add_rounded),
-                    label: const Text('Split'),
-                  )
-                : null,
-            bottomNavigationBar: DecoratedBox(
-              decoration: BoxDecoration(
-                border: Border(
-                  top: BorderSide(
-                    color: borderColor ?? Colors.transparent,
-                    width: 1,
-                  ),
-                ),
-              ),
-              child: NavigationBar(
-                selectedIndex: _selectedIndex,
-                onDestinationSelected: _selectTab,
-                destinations: const [
-                  NavigationDestination(
-                    icon: Icon(Icons.home_outlined),
-                    selectedIcon: Icon(Icons.home_rounded),
-                    label: AppStrings.navHome,
-                  ),
-                  NavigationDestination(
-                    icon: Icon(Icons.groups_outlined),
-                    selectedIcon: Icon(Icons.groups_rounded),
-                    label: AppStrings.navGroups,
-                  ),
-                  NavigationDestination(
-                    icon: Icon(Icons.receipt_long_outlined),
-                    selectedIcon: Icon(Icons.receipt_long_rounded),
-                    label: AppStrings.navActivity,
-                  ),
-                  NavigationDestination(
-                    icon: Icon(Icons.person_outline_rounded),
-                    selectedIcon: Icon(Icons.person_rounded),
-                    label: AppStrings.navProfile,
-                  ),
-                ],
+                  );
+                },
               ),
             ),
-          );
         },
       ),
     );

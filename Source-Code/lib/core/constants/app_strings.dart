@@ -1,5 +1,20 @@
 /// Centralized UI copy for Splitra.
 abstract final class AppStrings {
+  // Splash & Onboarding
+  static const String splashInitializing = 'Getting things ready...';
+  static const String onboardingSkip = 'Skip';
+  static const String onboardingNext = 'Next';
+  static const String onboardingGetStarted = 'Get started';
+  static const String onboardingTitle1 = 'Split bills effortlessly';
+  static const String onboardingBody1 =
+      'Log shared meals, trips, and household bills in seconds with friends and roommates.';
+  static const String onboardingTitle2 = 'Stay crystal clear';
+  static const String onboardingBody2 =
+      'See who owes whom at a glance with clean balances and smart expense categories.';
+  static const String onboardingTitle3 = 'Settle up in one tap';
+  static const String onboardingBody3 =
+      'Record settlements smoothly and keep every group connected and stress-free.';
+
   // Navigation labels
   static const String navHome = 'Home';
   static const String navGroups = 'Groups';

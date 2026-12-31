@@ -11,7 +11,7 @@ void main() {
     addTearDown(tester.view.resetPhysicalSize);
     addTearDown(tester.view.resetDevicePixelRatio);
 
-    await tester.pumpWidget(const SplitraApp());
+    await tester.pumpWidget(const SplitraApp(skipIntro: true));
     await tester.pumpAndSettle();
 
     expect(find.text('Splitra'), findsWidgets);
@@ -91,7 +91,7 @@ void main() {
     addTearDown(tester.view.resetPhysicalSize);
     addTearDown(tester.view.resetDevicePixelRatio);
 
-    await tester.pumpWidget(const SplitraApp());
+    await tester.pumpWidget(const SplitraApp(skipIntro: true));
     await tester.pumpAndSettle();
 
     expect(find.byType(NavigationBar), findsOneWidget);
@@ -105,7 +105,7 @@ void main() {
     addTearDown(tester.view.resetPhysicalSize);
     addTearDown(tester.view.resetDevicePixelRatio);
 
-    await tester.pumpWidget(const SplitraApp());
+    await tester.pumpWidget(const SplitraApp(skipIntro: true));
     await tester.pumpAndSettle();
 
     expect(find.byType(NavigationRail), findsOneWidget);
