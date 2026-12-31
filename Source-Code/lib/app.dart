@@ -5,6 +5,8 @@ import 'core/constants/app_strings.dart';
 import 'core/theme/app_theme.dart';
 import 'core/utils/responsive.dart';
 import 'data/datasources/local_storage_service.dart';
+import 'data/repositories/local_group_repository.dart';
+import 'domain/entities/expense_group.dart';
 import 'presentation/screens/activity/activity_screen.dart';
 import 'presentation/screens/auth/login_screen.dart';
 import 'presentation/screens/auth/register_screen.dart';
@@ -13,6 +15,7 @@ import 'presentation/screens/home/home_screen.dart';
 import 'presentation/screens/onboarding/onboarding_screen.dart';
 import 'presentation/screens/profile/profile_screen.dart';
 import 'presentation/screens/splash/splash_screen.dart';
+import 'presentation/widgets/create_group_sheet.dart';
 import 'presentation/widgets/quick_add_expense_sheet.dart';
 
 enum _AppStage { splash, onboarding, login, register, shell }
@@ -39,6 +42,9 @@ class _SplitraAppState extends State<SplitraApp> {
   int _selectedIndex = 0;
   late ThemeMode _themeMode = _loadInitialThemeMode();
   late _AppStage _stage = widget.skipIntro ? _AppStage.shell : _AppStage.splash;
+  late final LocalGroupRepository _groupRepository =
+      LocalGroupRepository(widget.localStorage);
+  late List<ExpenseGroup> _groups = _groupRepository.loadGroups();
   late String? _userName =
       widget.localStorage?.readString(AppConstants.userNameKey);
   late String? _userEmail =
@@ -100,6 +106,32 @@ class _SplitraAppState extends State<SplitraApp> {
     setState(() => _selectedIndex = index);
   }
 
+  Future<void> _handleCreateGroup(ExpenseGroup group) async {
+    setState(() {
+      _groups = [group, ..._groups];
+    });
+    await _groupRepository.saveGroups(_groups);
+  }
+
+  Future<void> _openCreateGroup(BuildContext context) async {
+    final created = await CreateGroupSheet.show(
+      context,
+      existingGroups: _groups,
+      initialMember: _userName,
+    );
+    if (created == null || !mounted) return;
+    await _handleCreateGroup(created);
+    if (!context.mounted) return;
+    setState(() => _selectedIndex = 1);
+    ScaffoldMessenger.of(context)
+      ..hideCurrentSnackBar()
+      ..showSnackBar(
+        SnackBar(
+          content: Text('Created "${created.name}" (${created.id})'),
+        ),
+      );
+  }
+
   void _openQuickAdd(BuildContext context) {
     QuickAddExpenseSheet.show(context);
   }
@@ -151,11 +183,17 @@ class _SplitraAppState extends State<SplitraApp> {
                   final screens = <Widget>[
                     HomeScreen(
                       userName: _userName,
+                      groups: _groups,
                       onOpenGroups: () => _selectTab(1),
                       onOpenActivity: () => _selectTab(2),
                       onQuickAddExpense: () => _openQuickAdd(shellContext),
+                      onCreateGroup: () => _openCreateGroup(shellContext),
                     ),
-                    const GroupsScreen(),
+                    GroupsScreen(
+                      groups: _groups,
+                      onCreateGroup: _handleCreateGroup,
+                      initialMember: _userName,
+                    ),
                     const ActivityScreen(),
                     ProfileScreen(
                       themeMode: _themeMode,

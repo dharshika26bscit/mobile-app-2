@@ -6,10 +6,12 @@ import '../../../core/constants/app_strings.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/utils/currency_formatter.dart';
 import '../../../core/utils/responsive.dart';
+import '../../../domain/entities/expense_group.dart';
 import '../../models/preview_data.dart';
 import '../../widgets/activity_tile.dart';
 import '../../widgets/app_card.dart';
 import '../../widgets/balance_hero_card.dart';
+import '../../widgets/group_details_sheet.dart';
 import '../../widgets/group_preview_card.dart';
 import '../../widgets/quick_action_tile.dart';
 import '../../widgets/section_header.dart';
@@ -25,12 +27,16 @@ class HomeScreen extends StatelessWidget {
     required this.onOpenGroups,
     required this.onOpenActivity,
     required this.onQuickAddExpense,
+    required this.onCreateGroup,
+    required this.groups,
     this.userName,
   });
 
   final VoidCallback onOpenGroups;
   final VoidCallback onOpenActivity;
   final VoidCallback onQuickAddExpense;
+  final VoidCallback onCreateGroup;
+  final List<ExpenseGroup> groups;
   final String? userName;
 
   void _showPreviewNotice(BuildContext context, String message) {
@@ -63,7 +69,7 @@ class HomeScreen extends StatelessWidget {
         icon: Icons.group_add_rounded,
         label: AppStrings.createGroup,
         color: AppColors.travel,
-        onTap: onOpenGroups,
+        onTap: onCreateGroup,
       ),
       QuickActionTile(
         icon: Icons.handshake_rounded,
@@ -82,7 +88,8 @@ class HomeScreen extends StatelessWidget {
     final totalSharedCard = SummaryStatCard(
       label: AppStrings.totalSharedExpenses,
       value: CurrencyFormatter.format(PreviewData.monthlySplit),
-      subtitle: 'Across ${PreviewData.groups.length} active groups',
+      subtitle:
+          'Across ${groups.length} ${groups.length == 1 ? 'active group' : 'active groups'}',
       badgeText: 'This month',
       icon: Icons.account_balance_wallet_rounded,
       accentColor: AppColors.primarySeed,
@@ -109,7 +116,7 @@ class HomeScreen extends StatelessWidget {
       onTap: onOpenActivity,
     );
 
-    final featuredGroups = PreviewData.groups;
+    final featuredGroups = groups;
     final recentActivities = PreviewData.activities.take(3).toList();
 
     return SafeArea(
@@ -235,7 +242,7 @@ class HomeScreen extends StatelessWidget {
                   .map(
                     (group) => GroupPreviewCard(
                       group: group,
-                      onTap: onOpenGroups,
+                      onTap: () => GroupDetailsSheet.show(context, group),
                     ),
                   )
                   .toList(),

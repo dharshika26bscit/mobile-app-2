@@ -83,11 +83,28 @@ abstract final class AppStrings {
       'Full interactive data persistence comes in the next step.';
 
   // Groups screen
-  static const String searchGroupsHint = 'Search groups...';
+  static const String searchGroupsHint = 'Search groups, ID, or member...';
   static const String noMatchingGroupsTitle = 'No matching groups';
   static const String noMatchingGroupsMessage =
       'Try another keyword or clear the category filter.';
   static const String clearFilter = 'Clear filter';
+  static const String createGroupTitle = 'Create expense group';
+  static const String createGroupSubtitle =
+      'Add group details and members to start splitting shared bills.';
+  static const String groupNameLabel = 'Group name';
+  static const String groupNameHint = 'e.g. Ooty Road Trip';
+  static const String groupDescriptionLabel = 'Description';
+  static const String groupDescriptionHint =
+      'e.g. Fuel, stays, and meals for the weekend';
+  static const String groupCategoryLabel = 'Category';
+  static const String groupMembersLabel = 'Group members';
+  static const String groupMemberHint = 'Enter member name';
+  static const String addMemberCta = 'Add';
+  static const String membersRequiredError = 'Add at least one group member';
+  static const String groupIdLabel = 'Group ID';
+  static const String createGroupCta = 'Create group';
+  static const String copyGroupIdTooltip = 'Copy group ID';
+  static const String groupIdCopied = 'Group ID copied to clipboard';
 
   // Activity screen
   static const String activitySummary = 'Monthly summary';

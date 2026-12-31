@@ -3,14 +3,27 @@ import 'package:material_ui/material_ui.dart';
 import '../../../core/constants/app_spacing.dart';
 import '../../../core/constants/app_strings.dart';
 import '../../../core/utils/responsive.dart';
-import '../../models/preview_data.dart';
+import '../../../domain/entities/expense_group.dart';
+import '../../utils/group_style.dart';
+import '../../widgets/create_group_sheet.dart';
 import '../../widgets/empty_state_view.dart';
+import '../../widgets/group_details_sheet.dart';
 import '../../widgets/group_preview_card.dart';
 import '../../widgets/splitra_app_bar.dart';
 
-/// Displays shared expense groups with search and category filtering.
+/// Displays all shared expense groups with creation, unique group ID display,
+/// search, category filtering, and group detail view.
 class GroupsScreen extends StatefulWidget {
-  const GroupsScreen({super.key});
+  const GroupsScreen({
+    super.key,
+    required this.groups,
+    required this.onCreateGroup,
+    this.initialMember,
+  });
+
+  final List<ExpenseGroup> groups;
+  final Future<void> Function(ExpenseGroup group) onCreateGroup;
+  final String? initialMember;
 
   @override
   State<GroupsScreen> createState() => _GroupsScreenState();
@@ -18,7 +31,7 @@ class GroupsScreen extends StatefulWidget {
 
 class _GroupsScreenState extends State<GroupsScreen> {
   final _searchController = TextEditingController();
-  GroupCategory _selectedCategory = GroupCategory.all;
+  ExpenseGroupCategory? _selectedCategory;
   String _query = '';
 
   @override
@@ -27,12 +40,16 @@ class _GroupsScreenState extends State<GroupsScreen> {
     super.dispose();
   }
 
-  List<GroupPreview> get _filteredGroups {
+  List<ExpenseGroup> get _filteredGroups {
     final q = _query.trim().toLowerCase();
-    return PreviewData.groups.where((group) {
-      final matchesCategory = _selectedCategory == GroupCategory.all ||
-          group.category == _selectedCategory;
-      final matchesQuery = q.isEmpty || group.name.toLowerCase().contains(q);
+    return widget.groups.where((group) {
+      final matchesCategory =
+          _selectedCategory == null || group.category == _selectedCategory;
+      final matchesQuery = q.isEmpty ||
+          group.name.toLowerCase().contains(q) ||
+          group.description.toLowerCase().contains(q) ||
+          group.id.toLowerCase().contains(q) ||
+          group.members.any((member) => member.toLowerCase().contains(q));
       return matchesCategory && matchesQuery;
     }).toList();
   }
@@ -41,24 +58,27 @@ class _GroupsScreenState extends State<GroupsScreen> {
     _searchController.clear();
     setState(() {
       _query = '';
-      _selectedCategory = GroupCategory.all;
+      _selectedCategory = null;
     });
   }
 
-  void _showPreviewNotice() {
+  Future<void> _openCreateGroup() async {
+    final created = await CreateGroupSheet.show(
+      context,
+      existingGroups: widget.groups,
+      initialMember: widget.initialMember,
+    );
+    if (created == null || !mounted) return;
+    await widget.onCreateGroup(created);
+    if (!mounted) return;
     ScaffoldMessenger.of(context)
       ..hideCurrentSnackBar()
       ..showSnackBar(
-        const SnackBar(content: Text(AppStrings.comingSoonMessage)),
+        SnackBar(
+          content: Text('Created "${created.name}" (${created.id})'),
+        ),
       );
   }
-
-  String _labelForCategory(GroupCategory category) => switch (category) {
-        GroupCategory.all => 'All',
-        GroupCategory.trips => 'Trips',
-        GroupCategory.home => 'Home',
-        GroupCategory.food => 'Food',
-      };
 
   @override
   Widget build(BuildContext context) {
@@ -69,13 +89,14 @@ class _GroupsScreenState extends State<GroupsScreen> {
     return Scaffold(
       appBar: SplitraAppBar(
         title: AppStrings.navGroups,
-        subtitle: '${PreviewData.groups.length} active groups',
+        subtitle:
+            '${widget.groups.length} ${widget.groups.length == 1 ? 'active group' : 'active groups'}',
         actions: [
           Padding(
             padding: const EdgeInsets.only(right: AppSpacing.sm),
             child: IconButton.filledTonal(
-              tooltip: AppStrings.createGroup,
-              onPressed: _showPreviewNotice,
+              tooltip: AppStrings.createGroupTitle,
+              onPressed: _openCreateGroup,
               icon: const Icon(Icons.group_add_rounded),
             ),
           ),
@@ -109,23 +130,26 @@ class _GroupsScreenState extends State<GroupsScreen> {
             ),
             SizedBox(
               height: 44,
-              child: ListView.separated(
+              child: ListView(
                 scrollDirection: Axis.horizontal,
                 padding: EdgeInsets.symmetric(horizontal: paddingH),
-                itemCount: GroupCategory.values.length,
-                separatorBuilder: (_, _) =>
+                children: [
+                  FilterChip(
+                    selected: _selectedCategory == null,
+                    label: const Text('All'),
+                    onSelected: (_) => setState(() => _selectedCategory = null),
+                  ),
+                  for (final category in ExpenseGroupCategory.values) ...[
                     const SizedBox(width: AppSpacing.sm),
-                itemBuilder: (context, index) {
-                  final category = GroupCategory.values[index];
-                  final selected = category == _selectedCategory;
-                  return FilterChip(
-                    selected: selected,
-                    label: Text(_labelForCategory(category)),
-                    onSelected: (_) {
-                      setState(() => _selectedCategory = category);
-                    },
-                  );
-                },
+                    FilterChip(
+                      selected: _selectedCategory == category,
+                      label: Text(GroupStyle.labelFor(category)),
+                      onSelected: (_) {
+                        setState(() => _selectedCategory = category);
+                      },
+                    ),
+                  ],
+                ],
               ),
             ),
             const SizedBox(height: AppSpacing.md),
@@ -154,7 +178,10 @@ class _GroupsScreenState extends State<GroupsScreen> {
                                   child: i + c < groups.length
                                       ? GroupPreviewCard(
                                           group: groups[i + c],
-                                          onTap: _showPreviewNotice,
+                                          onTap: () => GroupDetailsSheet.show(
+                                            context,
+                                            groups[i + c],
+                                          ),
                                         )
                                       : const SizedBox.shrink(),
                                 ),
