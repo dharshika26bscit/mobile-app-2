@@ -4,6 +4,27 @@ All notable commit-by-commit progressions for this project are documented in thi
 
 ---
 
+## [e11c2bf] - 2026-12-31 15:05:50 IST
+
+- **Progression**: `8c08018` --> `485eef9` --> `e11c2bf`
+- **Old Commit Hash**: `8c08018`
+- **New Commit Hash**: `e11c2bf`
+- **Timestamp (IST)**: `2026-12-31 15:05:50 IST`
+- **Commit Message**: `feat(search): add global search and multi-facet filtering across Splitra`
+
+### Progression Summary
+Added Clean Architecture global search models (`SearchEntityType`, `DateRangePreset`, `AmountRangePreset`, `SearchFilterCriteria`, `GlobalSearchResult`) and `GlobalSearchUseCase` indexing groups, members, expenses, and payment transactions with multi-facet filtering for date, amount, category, and status.
+Built `SearchFilterSheet` (with date, amount, category, and status chips plus a pinned `Apply filters` footer button), `SearchResultTile`, and `GlobalSearchScreen` (live search bar, scope tabs, active filter badge, removable `InputChip`s, result count, and tap-to-open detail/confirmation sheets).
+Added `AppRoutes.search`, global search UI strings, and a tappable search bar card on `HomeScreen` wired to `_openGlobalSearch` in `SplitraApp`.
+Verified with `flutter analyze` (0 issues), `flutter test` (64/64 passing including indexing/filtering unit tests, interactive widget test, and compact `320x640` overflow check), and `flutter build web --release`.
+
+### Keylogger Report
+Latest file in `setup/keylogger/Windows/logs/` is `2026-12-31__15-02-03.log` (0 bytes), preceded by `2026-12-31__14-23-40.log` (2732 bytes, last modified 14:58:26).
+File contents were not read or reproduced into the changelog.
+All global search logic, filter sheets, UI screens, tests, and commits in this progression were performed through the AI assistant workflow.
+
+---
+
 ## [8c08018] - 2026-12-31 14:59:46 IST
 
 - **Progression**: `e6a97d5` --> `aafb666` --> `8c08018`
