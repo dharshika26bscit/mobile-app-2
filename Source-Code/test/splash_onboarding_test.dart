@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:splitra/app.dart';
 import 'package:splitra/core/constants/app_constants.dart';
 import 'package:splitra/core/constants/app_strings.dart';
+import 'package:splitra/presentation/screens/auth/login_screen.dart';
 import 'package:splitra/presentation/screens/onboarding/onboarding_screen.dart';
 import 'package:splitra/presentation/screens/splash/splash_screen.dart';
 import 'package:splitra/presentation/widgets/splitra_logo.dart';
@@ -45,7 +46,7 @@ void main() {
 
     await tester.tap(find.text(AppStrings.onboardingGetStarted));
     await tester.pumpAndSettle();
-    expect(find.byType(NavigationBar), findsOneWidget);
+    expect(find.byType(LoginScreen), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
 
@@ -67,10 +68,10 @@ void main() {
     await tester.pump(const Duration(milliseconds: 500));
     expect(find.byType(OnboardingScreen), findsOneWidget);
 
-    // Skip directly to main app shell.
+    // Skip directly to login screen.
     await tester.tap(find.text(AppStrings.onboardingSkip));
     await tester.pumpAndSettle();
-    expect(find.byType(NavigationBar), findsOneWidget);
+    expect(find.byType(LoginScreen), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
 }

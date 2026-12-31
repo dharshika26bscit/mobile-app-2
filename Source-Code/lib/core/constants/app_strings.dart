@@ -15,6 +15,40 @@ abstract final class AppStrings {
   static const String onboardingBody3 =
       'Record settlements smoothly and keep every group connected and stress-free.';
 
+  // Authentication
+  static const String loginTitle = 'Welcome back';
+  static const String loginSubtitle =
+      'Sign in to manage shared expenses and stay connected.';
+  static const String registerTitle = 'Create your account';
+  static const String registerSubtitle =
+      'Join Splitra to split bills effortlessly with your groups.';
+  static const String fullNameLabel = 'Full name';
+  static const String fullNameHint = 'e.g. Dharshika R';
+  static const String emailLabel = 'Email address';
+  static const String emailHint = 'you@example.com';
+  static const String passwordLabel = 'Password';
+  static const String passwordHint = 'Enter your password';
+  static const String createPasswordHint = 'At least 8 characters';
+  static const String confirmPasswordLabel = 'Confirm password';
+  static const String confirmPasswordHint = 'Re-enter your password';
+  static const String forgotPassword = 'Forgot password?';
+  static const String signInCta = 'Sign in';
+  static const String createAccountCta = 'Create account';
+  static const String noAccountPrompt = "Don't have an account?";
+  static const String haveAccountPrompt = 'Already have an account?';
+  static const String showPasswordTooltip = 'Show password';
+  static const String hidePasswordTooltip = 'Hide password';
+  static const String forgotPasswordTitle = 'Reset your password';
+  static const String forgotPasswordSubtitle =
+      'Enter the email linked to your account and we will send a password reset link.';
+  static const String sendResetLinkCta = 'Send reset link';
+  static const String resetSentTitle = 'Check your inbox';
+  static const String backToSignIn = 'Back to sign in';
+  static const String signOut = 'Sign out';
+  static const String signOutSubtitle = 'Return to the login screen';
+  static const String localAuthNote =
+      'Demo authentication runs locally on this device.';
+
   // Navigation labels
   static const String navHome = 'Home';
   static const String navGroups = 'Groups';

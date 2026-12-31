@@ -12,4 +12,7 @@ abstract final class AppConstants {
   // Local storage keys
   static const String themeModeStorageKey = 'splitra_theme_mode';
   static const String onboardingCompleteKey = 'splitra_onboarding_complete';
+  static const String isSignedInKey = 'splitra_is_signed_in';
+  static const String userNameKey = 'splitra_user_name';
+  static const String userEmailKey = 'splitra_user_email';
 }

@@ -6,6 +6,8 @@ import 'core/theme/app_theme.dart';
 import 'core/utils/responsive.dart';
 import 'data/datasources/local_storage_service.dart';
 import 'presentation/screens/activity/activity_screen.dart';
+import 'presentation/screens/auth/login_screen.dart';
+import 'presentation/screens/auth/register_screen.dart';
 import 'presentation/screens/groups/groups_screen.dart';
 import 'presentation/screens/home/home_screen.dart';
 import 'presentation/screens/onboarding/onboarding_screen.dart';
@@ -13,9 +15,9 @@ import 'presentation/screens/profile/profile_screen.dart';
 import 'presentation/screens/splash/splash_screen.dart';
 import 'presentation/widgets/quick_add_expense_sheet.dart';
 
-enum _AppStage { splash, onboarding, shell }
+enum _AppStage { splash, onboarding, login, register, shell }
 
-/// Root widget configuring Material 3 themes, splash -> onboarding flow,
+/// Root widget configuring Material 3 themes, splash -> onboarding -> auth flow,
 /// smooth tab transitions, and responsive navigation.
 class SplitraApp extends StatefulWidget {
   const SplitraApp({
@@ -37,6 +39,10 @@ class _SplitraAppState extends State<SplitraApp> {
   int _selectedIndex = 0;
   late ThemeMode _themeMode = _loadInitialThemeMode();
   late _AppStage _stage = widget.skipIntro ? _AppStage.shell : _AppStage.splash;
+  late String? _userName =
+      widget.localStorage?.readString(AppConstants.userNameKey);
+  late String? _userEmail =
+      widget.localStorage?.readString(AppConstants.userEmailKey);
 
   ThemeMode _loadInitialThemeMode() {
     final stored = widget.localStorage?.readString(
@@ -67,7 +73,26 @@ class _SplitraAppState extends State<SplitraApp> {
   void _handleOnboardingComplete() {
     widget.localStorage?.writeBool(AppConstants.onboardingCompleteKey, true);
     if (!mounted) return;
-    setState(() => _stage = _AppStage.shell);
+    setState(() => _stage = _AppStage.login);
+  }
+
+  void _handleAuthenticated({required String name, required String email}) {
+    widget.localStorage?.writeBool(AppConstants.isSignedInKey, true);
+    widget.localStorage?.writeString(AppConstants.userNameKey, name);
+    widget.localStorage?.writeString(AppConstants.userEmailKey, email);
+    if (!mounted) return;
+    setState(() {
+      _userName = name;
+      _userEmail = email;
+      _selectedIndex = 0;
+      _stage = _AppStage.shell;
+    });
+  }
+
+  void _handleSignOut() {
+    widget.localStorage?.writeBool(AppConstants.isSignedInKey, false);
+    if (!mounted) return;
+    setState(() => _stage = _AppStage.login);
   }
 
   void _selectTab(int index) {
@@ -105,6 +130,16 @@ class _SplitraAppState extends State<SplitraApp> {
               key: const ValueKey('onboarding_stage'),
               onComplete: _handleOnboardingComplete,
             ),
+          _AppStage.login => LoginScreen(
+              key: const ValueKey('login_stage'),
+              onAuthenticated: _handleAuthenticated,
+              onOpenRegister: () => setState(() => _stage = _AppStage.register),
+            ),
+          _AppStage.register => RegisterScreen(
+              key: const ValueKey('register_stage'),
+              onAuthenticated: _handleAuthenticated,
+              onOpenLogin: () => setState(() => _stage = _AppStage.login),
+            ),
           _AppStage.shell => KeyedSubtree(
               key: const ValueKey('shell_stage'),
               child: Builder(
@@ -124,6 +159,9 @@ class _SplitraAppState extends State<SplitraApp> {
                     ProfileScreen(
                       themeMode: _themeMode,
                       onThemeModeChanged: _setThemeMode,
+                      userName: _userName,
+                      userEmail: _userEmail,
+                      onSignOut: _handleSignOut,
                     ),
                   ];
 

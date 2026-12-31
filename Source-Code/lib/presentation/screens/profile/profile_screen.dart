@@ -16,10 +16,16 @@ class ProfileScreen extends StatefulWidget {
     super.key,
     required this.themeMode,
     required this.onThemeModeChanged,
+    this.userName,
+    this.userEmail,
+    this.onSignOut,
   });
 
   final ThemeMode themeMode;
   final ValueChanged<ThemeMode> onThemeModeChanged;
+  final String? userName;
+  final String? userEmail;
+  final VoidCallback? onSignOut;
 
   @override
   State<ProfileScreen> createState() => _ProfileScreenState();
@@ -81,14 +87,20 @@ class _ProfileScreenState extends State<ProfileScreen> {
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           Text(
-                            AppConstants.appName,
+                            (widget.userName != null &&
+                                    widget.userName!.trim().isNotEmpty)
+                                ? widget.userName!
+                                : AppConstants.appName,
                             style: theme.textTheme.titleLarge?.copyWith(
                               color: Colors.white,
                             ),
                           ),
                           const SizedBox(height: AppSpacing.xxs),
                           Text(
-                            AppStrings.profileSubtitle,
+                            (widget.userEmail != null &&
+                                    widget.userEmail!.trim().isNotEmpty)
+                                ? widget.userEmail!
+                                : AppStrings.profileSubtitle,
                             style: theme.textTheme.bodyMedium?.copyWith(
                               color: Colors.white.withValues(alpha: 0.85),
                             ),
@@ -253,6 +265,30 @@ class _ProfileScreenState extends State<ProfileScreen> {
                 ],
               ),
             ),
+            if (widget.onSignOut != null) ...[
+              const SizedBox(height: AppSpacing.xxl),
+              AppCard(
+                padding: EdgeInsets.zero,
+                child: ListTile(
+                  leading: CategoryIconBadge(
+                    icon: Icons.logout_rounded,
+                    color: AppColors.negativeFor(theme.brightness),
+                    size: 38,
+                    iconSize: 20,
+                  ),
+                  title: Text(
+                    AppStrings.signOut,
+                    style: TextStyle(
+                      color: AppColors.negativeFor(theme.brightness),
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
+                  subtitle: const Text(AppStrings.signOutSubtitle),
+                  trailing: const Icon(Icons.chevron_right_rounded),
+                  onTap: widget.onSignOut,
+                ),
+              ),
+            ],
           ],
         ),
       ),
