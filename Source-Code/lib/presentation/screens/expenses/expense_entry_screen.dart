@@ -7,10 +7,13 @@ import '../../../core/errors/failures.dart';
 import '../../../core/utils/responsive.dart';
 import '../../../domain/entities/expense_entry.dart';
 import '../../../domain/entities/expense_group.dart';
+import '../../../domain/entities/expense_split.dart';
+import '../../../domain/usecases/calculate_expense_split.dart';
 import '../../../domain/usecases/create_expense_entry.dart';
 import '../../utils/expense_style.dart';
 import '../../widgets/app_card.dart';
 import '../../widgets/category_icon_badge.dart';
+import '../../widgets/expense_split_section.dart';
 
 /// Full-screen form allowing users to enter expense title, amount, category,
 /// date, description, and payer details, then save to the expense list.
@@ -60,12 +63,18 @@ class _ExpenseEntryScreenState extends State<ExpenseEntryScreen> {
         : 'You',
   );
   final _createExpenseUseCase = const CreateExpenseEntry();
+  final _splitCalculator = const CalculateExpenseSplit();
 
   ExpenseCategory _selectedCategory = ExpenseCategory.food;
   PaymentMode _selectedPaymentMode = PaymentMode.upi;
+  SplitMethod _splitMethod = SplitMethod.equal;
   DateTime _selectedDate = DateTime.now();
   String? _selectedGroupId;
   String? _formError;
+
+  final Set<String> _includedMembers = {};
+  final Map<String, TextEditingController> _customControllers = {};
+  final Map<String, TextEditingController> _percentControllers = {};
 
   @override
   void initState() {
@@ -73,6 +82,10 @@ class _ExpenseEntryScreenState extends State<ExpenseEntryScreen> {
     if (widget.groups.isNotEmpty) {
       _selectedGroupId = widget.groups.first.id;
     }
+    _syncSplitMembers(resetValues: true);
+    _amountController.addListener(() {
+      if (mounted) setState(() {});
+    });
   }
 
   @override
@@ -81,7 +94,97 @@ class _ExpenseEntryScreenState extends State<ExpenseEntryScreen> {
     _amountController.dispose();
     _descriptionController.dispose();
     _payerController.dispose();
+    for (final controller in _customControllers.values) {
+      controller.dispose();
+    }
+    for (final controller in _percentControllers.values) {
+      controller.dispose();
+    }
     super.dispose();
+  }
+
+  List<String> get _availableSplitMembers {
+    final group = _selectedGroup;
+    if (group != null && group.members.isNotEmpty) {
+      return group.members;
+    }
+    final payer = _payerController.text.trim();
+    return [payer.isNotEmpty ? payer : 'You'];
+  }
+
+  double get _parsedAmount =>
+      double.tryParse(_amountController.text.trim().replaceAll(',', '')) ?? 0.0;
+
+  void _syncSplitMembers({bool resetValues = false}) {
+    final members = _availableSplitMembers;
+    for (final member in members) {
+      _customControllers.putIfAbsent(member, TextEditingController.new);
+      _percentControllers.putIfAbsent(member, TextEditingController.new);
+    }
+    if (resetValues || _includedMembers.isEmpty) {
+      _includedMembers
+        ..clear()
+        ..addAll(members);
+      _autoBalanceValues();
+    } else {
+      _includedMembers.removeWhere((m) => !members.contains(m));
+      if (_includedMembers.isEmpty) {
+        _includedMembers.addAll(members);
+      }
+    }
+  }
+
+  void _autoBalanceValues() {
+    final activeMembers = _availableSplitMembers
+        .where((m) => _includedMembers.contains(m))
+        .toList();
+    if (activeMembers.isEmpty) return;
+
+    final equalAmounts = _splitCalculator.calculate(
+      totalAmount: _parsedAmount,
+      members: activeMembers,
+      method: SplitMethod.equal,
+    );
+    for (final share in equalAmounts.shares) {
+      _customControllers[share.memberName]?.text =
+          _parsedAmount > 0 ? share.amount.toStringAsFixed(2) : '';
+    }
+
+    final count = activeMembers.length;
+    final baseTenths = 1000 ~/ count;
+    final remainder = 1000 % count;
+    for (var i = 0; i < count; i++) {
+      final tenths = baseTenths + (i < remainder ? 1 : 0);
+      _percentControllers[activeMembers[i]]?.text =
+          (tenths / 10.0).toStringAsFixed(1);
+    }
+  }
+
+  SplitCalculationResult _computeSplit() {
+    final activeMembers = _availableSplitMembers
+        .where((m) => _includedMembers.contains(m))
+        .toList();
+    final customMap = <String, double>{
+      for (final member in activeMembers)
+        member: double.tryParse(
+              _customControllers[member]?.text.trim().replaceAll(',', '') ?? '',
+            ) ??
+            0.0,
+    };
+    final percentMap = <String, double>{
+      for (final member in activeMembers)
+        member: double.tryParse(
+              _percentControllers[member]?.text.trim() ?? '',
+            ) ??
+            0.0,
+    };
+    return _splitCalculator.calculate(
+      totalAmount: _parsedAmount,
+      members: activeMembers,
+      method: _splitMethod,
+      customAmounts: customMap,
+      percentages: percentMap,
+    );
   }
 
   ExpenseGroup? get _selectedGroup {
@@ -109,11 +212,18 @@ class _ExpenseEntryScreenState extends State<ExpenseEntryScreen> {
     setState(() => _formError = null);
     if (!(_formKey.currentState?.validate() ?? false)) return;
 
-    final parsedAmount = double.tryParse(
-      _amountController.text.trim().replaceAll(',', ''),
-    );
-    if (parsedAmount == null || parsedAmount <= 0) {
+    final parsedAmount = _parsedAmount;
+    if (parsedAmount <= 0) {
       setState(() => _formError = 'Enter a valid amount greater than 0.');
+      return;
+    }
+
+    final splitResult = _computeSplit();
+    if (!splitResult.isValid) {
+      setState(
+        () => _formError =
+            splitResult.errorMessage ?? 'Please balance the expense split.',
+      );
       return;
     }
 
@@ -131,6 +241,8 @@ class _ExpenseEntryScreenState extends State<ExpenseEntryScreen> {
         existingExpenses: widget.existingExpenses,
         groupId: group?.id,
         groupName: group?.name,
+        splitMethod: _splitMethod,
+        shares: splitResult.shares,
       );
       Navigator.of(context).pop(entry);
     } on ValidationFailure catch (failure) {
@@ -369,8 +481,10 @@ class _ExpenseEntryScreenState extends State<ExpenseEntryScreen> {
                               ),
                             ),
                         ],
-                        onChanged: (value) =>
-                            setState(() => _selectedGroupId = value),
+                        onChanged: (value) => setState(() {
+                          _selectedGroupId = value;
+                          _syncSplitMembers(resetValues: true);
+                        }),
                       ),
                       const SizedBox(height: AppSpacing.md),
                     ],
@@ -433,6 +547,42 @@ class _ExpenseEntryScreenState extends State<ExpenseEntryScreen> {
                     ),
                   ],
                 ),
+              ),
+
+              const SizedBox(height: AppSpacing.lg),
+
+              // Split configuration & live member share breakdown.
+              ExpenseSplitSection(
+                members: _availableSplitMembers,
+                includedMembers: _includedMembers,
+                method: _splitMethod,
+                result: _computeSplit(),
+                customControllers: _customControllers,
+                percentControllers: _percentControllers,
+                onMethodChanged: (next) {
+                  setState(() {
+                    _splitMethod = next;
+                    if (next != SplitMethod.equal) {
+                      _autoBalanceValues();
+                    }
+                  });
+                },
+                onToggleMember: (member) {
+                  setState(() {
+                    if (_includedMembers.contains(member)) {
+                      if (_includedMembers.length > 1) {
+                        _includedMembers.remove(member);
+                      }
+                    } else {
+                      _includedMembers.add(member);
+                    }
+                    if (_splitMethod != SplitMethod.equal) {
+                      _autoBalanceValues();
+                    }
+                  });
+                },
+                onValueChanged: () => setState(() {}),
+                onAutoBalance: () => setState(_autoBalanceValues),
               ),
 
               if (_formError != null) ...[

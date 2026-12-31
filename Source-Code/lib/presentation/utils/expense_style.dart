@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../core/theme/app_colors.dart';
 import '../../domain/entities/expense_entry.dart';
+import '../../domain/entities/expense_split.dart';
 
 /// Maps domain expense categories and payment modes to icons, colors, and labels.
 abstract final class ExpenseStyle {
@@ -50,6 +51,18 @@ abstract final class ExpenseStyle {
         PaymentMode.cash => Icons.payments_outlined,
         PaymentMode.card => Icons.credit_card_rounded,
         PaymentMode.bankTransfer => Icons.account_balance_rounded,
+      };
+
+  static String splitMethodLabel(SplitMethod method) => switch (method) {
+        SplitMethod.equal => 'Equal split',
+        SplitMethod.custom => 'Custom amounts',
+        SplitMethod.percentage => 'Percentage split',
+      };
+
+  static IconData splitMethodIcon(SplitMethod method) => switch (method) {
+        SplitMethod.equal => Icons.balance_rounded,
+        SplitMethod.custom => Icons.pin_rounded,
+        SplitMethod.percentage => Icons.percent_rounded,
       };
 
   /// Formats a DateTime cleanly for lists and details (e.g., `Today`, `31 Dec 2026`).

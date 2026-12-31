@@ -2,6 +2,7 @@ import 'dart:math';
 
 import '../../core/errors/failures.dart';
 import '../entities/expense_entry.dart';
+import '../entities/expense_split.dart';
 
 /// Validates expense form inputs and constructs a unique [ExpenseEntry].
 class CreateExpenseEntry {
@@ -37,6 +38,8 @@ class CreateExpenseEntry {
     required Iterable<ExpenseEntry> existingExpenses,
     String? groupId,
     String? groupName,
+    SplitMethod splitMethod = SplitMethod.equal,
+    List<MemberSplitShare> shares = const [],
   }) {
     final trimmedTitle = title.trim();
     if (trimmedTitle.length < 2) {
@@ -70,6 +73,8 @@ class CreateExpenseEntry {
       groupId: groupId,
       groupName: resolvedGroup,
       createdAt: DateTime.now(),
+      splitMethod: splitMethod,
+      shares: List.unmodifiable(shares),
     );
   }
 }

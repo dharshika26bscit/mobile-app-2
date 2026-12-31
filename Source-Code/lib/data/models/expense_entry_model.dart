@@ -1,4 +1,5 @@
 import '../../domain/entities/expense_entry.dart';
+import '../../domain/entities/expense_split.dart';
 
 /// JSON-serializable model mapping between local storage and [ExpenseEntry].
 class ExpenseEntryModel {
@@ -14,6 +15,8 @@ class ExpenseEntryModel {
     required this.groupName,
     required this.createdAtIso,
     this.groupId,
+    this.splitMethod = 'equal',
+    this.shares = const [],
   });
 
   factory ExpenseEntryModel.fromEntity(ExpenseEntry entity) {
@@ -29,10 +32,25 @@ class ExpenseEntryModel {
       groupId: entity.groupId,
       groupName: entity.groupName,
       createdAtIso: entity.createdAt.toIso8601String(),
+      splitMethod: entity.splitMethod.name,
+      shares: entity.shares
+          .map(
+            (s) => {
+              'memberName': s.memberName,
+              'amount': s.amount,
+              'percentage': s.percentage,
+            },
+          )
+          .toList(),
     );
   }
 
   factory ExpenseEntryModel.fromJson(Map<String, dynamic> json) {
+    final rawShares = json['shares'];
+    final shares = rawShares is List
+        ? rawShares.whereType<Map<String, dynamic>>().toList()
+        : <Map<String, dynamic>>[];
+
     return ExpenseEntryModel(
       id: json['id']?.toString() ?? '',
       title: json['title']?.toString() ?? '',
@@ -46,6 +64,8 @@ class ExpenseEntryModel {
       groupName: json['groupName']?.toString() ?? 'General',
       createdAtIso:
           json['createdAt']?.toString() ?? DateTime.now().toIso8601String(),
+      splitMethod: json['splitMethod']?.toString() ?? SplitMethod.equal.name,
+      shares: shares,
     );
   }
 
@@ -60,6 +80,8 @@ class ExpenseEntryModel {
   final String? groupId;
   final String groupName;
   final String createdAtIso;
+  final String splitMethod;
+  final List<Map<String, dynamic>> shares;
 
   Map<String, dynamic> toJson() {
     return {
@@ -74,6 +96,8 @@ class ExpenseEntryModel {
       if (groupId != null) 'groupId': groupId,
       'groupName': groupName,
       'createdAt': createdAtIso,
+      'splitMethod': splitMethod,
+      'shares': shares,
     };
   }
 
@@ -86,6 +110,20 @@ class ExpenseEntryModel {
       (m) => m.name == paymentMode,
       orElse: () => PaymentMode.upi,
     );
+    final parsedSplit = SplitMethod.values.firstWhere(
+      (s) => s.name == splitMethod,
+      orElse: () => SplitMethod.equal,
+    );
+    final parsedShares = shares
+        .map(
+          (item) => MemberSplitShare(
+            memberName: item['memberName']?.toString() ?? '',
+            amount: (item['amount'] as num?)?.toDouble() ?? 0.0,
+            percentage: (item['percentage'] as num?)?.toDouble() ?? 0.0,
+          ),
+        )
+        .where((s) => s.memberName.isNotEmpty)
+        .toList();
     final parsedDate = DateTime.tryParse(dateIso) ?? DateTime.now();
     final parsedCreatedAt = DateTime.tryParse(createdAtIso) ?? parsedDate;
 
@@ -101,6 +139,8 @@ class ExpenseEntryModel {
       groupId: groupId,
       groupName: groupName,
       createdAt: parsedCreatedAt,
+      splitMethod: parsedSplit,
+      shares: List.unmodifiable(parsedShares),
     );
   }
 }

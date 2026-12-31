@@ -1,3 +1,5 @@
+import 'expense_split.dart';
+
 /// Categories available when recording a shared expense in Splitra.
 enum ExpenseCategory {
   food,
@@ -27,6 +29,8 @@ class ExpenseEntry {
     this.description = '',
     this.groupId,
     this.groupName = 'Personal / General',
+    this.splitMethod = SplitMethod.equal,
+    this.shares = const [],
   });
 
   final String id;
@@ -40,6 +44,8 @@ class ExpenseEntry {
   final String? groupId;
   final String groupName;
   final DateTime createdAt;
+  final SplitMethod splitMethod;
+  final List<MemberSplitShare> shares;
 
   bool get isSettlement => category == ExpenseCategory.settlement;
 
@@ -66,6 +72,8 @@ class ExpenseEntry {
     String? groupId,
     String? groupName,
     DateTime? createdAt,
+    SplitMethod? splitMethod,
+    List<MemberSplitShare>? shares,
   }) {
     return ExpenseEntry(
       id: id ?? this.id,
@@ -79,6 +87,8 @@ class ExpenseEntry {
       groupId: groupId ?? this.groupId,
       groupName: groupName ?? this.groupName,
       createdAt: createdAt ?? this.createdAt,
+      splitMethod: splitMethod ?? this.splitMethod,
+      shares: shares ?? this.shares,
     );
   }
 }

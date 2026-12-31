@@ -7,6 +7,7 @@ import '../../core/utils/currency_formatter.dart';
 import '../../domain/entities/expense_entry.dart';
 import '../utils/expense_style.dart';
 import 'category_icon_badge.dart';
+import 'expense_split_section.dart';
 
 /// Modal bottom sheet displaying full metadata for a saved expense entry.
 class ExpenseDetailsSheet extends StatelessWidget {
@@ -44,14 +45,18 @@ class ExpenseDetailsSheet extends StatelessWidget {
         ? AppColors.positiveFor(brightness)
         : AppColors.negativeFor(brightness);
 
-    return Padding(
-      padding: const EdgeInsets.fromLTRB(
-        AppSpacing.xl,
-        AppSpacing.sm,
-        AppSpacing.xl,
-        AppSpacing.xxl,
+    return ConstrainedBox(
+      constraints: BoxConstraints(
+        maxHeight: MediaQuery.sizeOf(context).height * 0.85,
       ),
-      child: Column(
+      child: SingleChildScrollView(
+        padding: const EdgeInsets.fromLTRB(
+          AppSpacing.xl,
+          AppSpacing.sm,
+          AppSpacing.xl,
+          AppSpacing.xxl,
+        ),
+        child: Column(
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
@@ -154,6 +159,31 @@ class ExpenseDetailsSheet extends StatelessWidget {
               ),
             ),
           ],
+          if (expense.shares.isNotEmpty) ...[
+            const SizedBox(height: AppSpacing.lg),
+            Row(
+              children: [
+                Expanded(
+                  child: Text(
+                    'Split breakdown',
+                    style: theme.textTheme.labelLarge,
+                  ),
+                ),
+                Chip(
+                  avatar: Icon(
+                    ExpenseStyle.splitMethodIcon(expense.splitMethod),
+                    size: 15,
+                  ),
+                  label: Text(
+                    ExpenseStyle.splitMethodLabel(expense.splitMethod),
+                  ),
+                  visualDensity: VisualDensity.compact,
+                ),
+              ],
+            ),
+            const SizedBox(height: AppSpacing.sm),
+            SplitShareBreakdown(shares: expense.shares),
+          ],
           if (onDelete != null) ...[
             const SizedBox(height: AppSpacing.xl),
             OutlinedButton.icon(
@@ -170,6 +200,7 @@ class ExpenseDetailsSheet extends StatelessWidget {
           ],
         ],
       ),
+    ),
     );
   }
 }
